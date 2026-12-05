@@ -95,6 +95,26 @@ describe("HTTP Client", function (): void {
         );
     });
 
+    test("Should return HttpClientException with the RFC 7807 detail in the message", async () => {
+        await getResponse(
+            { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
+            (scope) => {
+                scope.reply(422, {
+                    type: "https://docs.adyen.com/errors/general/invalid-field-value",
+                    title: "Invalid field value",
+                    status: 422,
+                    detail: "Invalid merchant account",
+                    errorCode: "00_422"
+                });
+                return {
+                    errorType: "HttpClientException",
+                    errorMessageContains: "",
+                    errorMessageEquals: "HTTP Exception: 422. null: Invalid merchant account"
+                };
+            }
+        );
+    });
+
     test("Should return HttpClientException with message equal to 'HTTP Exception: 401. null'", async () => {
         await getResponse(
             { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
