@@ -422,6 +422,10 @@ export namespace TransferData {
         WithdrawalCountExceeded = 'withdrawalCountExceeded'
     }
     export enum StatusEnum {
+        AdviceAuthAdjustmentAuthorised = 'adviceAuthAdjustmentAuthorised',
+        AdviceAuthAdjustmentRefused = 'adviceAuthAdjustmentRefused',
+        AdviceAuthorised = 'adviceAuthorised',
+        AdviceRefused = 'adviceRefused',
         ApprovalPending = 'approvalPending',
         AtmWithdrawal = 'atmWithdrawal',
         AtmWithdrawalReversalPending = 'atmWithdrawalReversalPending',
