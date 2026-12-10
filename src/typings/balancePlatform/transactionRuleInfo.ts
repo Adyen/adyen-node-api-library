@@ -28,9 +28,13 @@ export class TransactionRuleInfo {
     "entityKey": TransactionRuleEntityKey;
     "interval": TransactionRuleInterval;
     /**
-    * The [outcome](https://docs.adyen.com/issuing/transaction-rules#outcome) that will be applied when a transaction meets the conditions of the rule.  Possible values: * **hardBlock** (default): the transaction is declined. * **scoreBased**: the transaction is assigned the `score` you specified. Adyen calculates the total score and if it exceeds 100, the transaction is declined. This value is not allowed when `requestType` is **bankTransfer**.  * **enforceSCA**: your user is prompted to verify their identity using [3D Secure authentication](https://docs.adyen.com/issuing/3d-secure/). If the authentication fails or times out, the transaction is declined. This value is only allowed when `requestType` is **authentication**.
+    * The [outcome](https://docs.adyen.com/issuing/transaction-rules#outcome) that will be applied when a transaction meets the conditions of the rule.  Possible values: * **hardBlock** (default): the transaction is declined. * **scoreBased**: the transaction is assigned the `score` you specified. Adyen calculates the total score and if it exceeds 100, the transaction is declined. This value is not allowed when `requestType` is **bankTransfer**.  * **enforceSCA**: your user is prompted to verify their identity using [3D Secure authentication](https://docs.adyen.com/issuing/3d-secure/). If the authentication fails or times out, the transaction is declined. This value is only allowed when `requestType` is **authentication** or **authorization**.
     */
     "outcomeType"?: TransactionRuleInfo.OutcomeTypeEnum;
+    /**
+    * The `id` of the transaction rule you want to override or skip for the specified `entityKey`.
+    */
+    "overridesRule"?: string;
     /**
     * Specifies the reason for creating the rule.  Possible values: * **fraud**: the rule is created to regulate fraudulent activity. * **policy**: the rule is created to ensure that the transaction adheres to your business\' policies. For example, if your business has policies about the Merchant Category Codes (MCCs) allowed on a transaction, you can create a rule to block transactions that have specific MCCs.
     */
@@ -57,7 +61,7 @@ export class TransactionRuleInfo {
     */
     "status"?: TransactionRuleInfo.StatusEnum;
     /**
-    * The [type of rule](https://docs.adyen.com/issuing/transaction-rules#rule-types), which defines if a rule blocks transactions based on individual characteristics or accumulates data.  Possible values:  * **blockList**: decline a transaction when the conditions are met.  * **maxUsage**: add the amount or number of transactions for the lifetime of a payment instrument, and then decline a transaction when the specified limits are met.  * **velocity**: add the amount or number of transactions based on a specified time interval, and then decline a transaction when the specified limits are met. 
+    * The [type of rule](https://docs.adyen.com/issuing/transaction-rules#rule-types), which defines if a rule blocks transactions based on individual characteristics or accumulates data.  Possible values: **blockList**, **maxUsage**, **limitUsage**, **velocity**, **bypass**.  For more information about the possible values, see [Rule types](https://docs.adyen.com/issuing/authorisation/transaction-rules#rule-types). 
     */
     "type": TransactionRuleInfo.TypeEnum;
 
@@ -100,6 +104,12 @@ export class TransactionRuleInfo {
             "name": "outcomeType",
             "baseName": "outcomeType",
             "type": "TransactionRuleInfo.OutcomeTypeEnum",
+            "format": ""
+        },
+        {
+            "name": "overridesRule",
+            "baseName": "overridesRule",
+            "type": "string",
             "format": ""
         },
         {
@@ -186,6 +196,8 @@ export namespace TransactionRuleInfo {
     export enum TypeEnum {
         AllowList = 'allowList',
         BlockList = 'blockList',
+        Bypass = 'bypass',
+        LimitUsage = 'limitUsage',
         MaxUsage = 'maxUsage',
         Velocity = 'velocity'
     }
