@@ -76,6 +76,10 @@ export class Modification {
 
 export namespace Modification {
     export enum StatusEnum {
+        AdviceAuthAdjustmentAuthorised = 'adviceAuthAdjustmentAuthorised',
+        AdviceAuthAdjustmentRefused = 'adviceAuthAdjustmentRefused',
+        AdviceAuthorised = 'adviceAuthorised',
+        AdviceRefused = 'adviceRefused',
         ApprovalPending = 'approvalPending',
         AtmWithdrawal = 'atmWithdrawal',
         AtmWithdrawalReversalPending = 'atmWithdrawalReversalPending',
