@@ -25,19 +25,19 @@ export class Airline {
     */
     "code"?: string;
     /**
-    *  The [CRS](https://en.wikipedia.org/wiki/Computer_reservation_system) used to make the reservation and purchase the ticket. * Encoding: ASCII * minLength: 4 characters * maxLength: 4 characters * **additionalData key:** `airline.computerized_reservation_system`
+    *  The [CRS](https://en.wikipedia.org/wiki/Computer_reservation_system) used to make the reservation and purchase the ticket. * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 4 characters * maxLength: 4 characters * **additionalData key:** `airline.computerized_reservation_system`
     */
     "computerizedReservationSystem"?: string;
     /**
-    * The alphanumeric customer reference number. * Encoding: ASCII * maxLength: 20 characters * If you send more than 20 characters, the customer reference number is truncated * Must not start with a space or be all spaces. * **additionalData key:** `airline.customer_reference_number`
+    * The alphanumeric customer reference number. * Encoding: ASCII * maxLength: 20 characters * If you send more than 20 characters, the customer reference number is truncated * Allowed characters: letters, digits, spaces, and `_ - . , \' & = :` * Must not start with a space or be all spaces. * **additionalData key:** `airline.customer_reference_number`
     */
     "customerReferenceNumber"?: string;
     /**
-    * The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. * Encoding: ASCII * Example: KLM = KL * minLength: 2 characters * maxLength: 2 characters * Must not start with a space or be all spaces. * **additionalData key:** `airline.airline_designator_code`
+    * The [IATA](https://www.iata.org/services/pages/codes.aspx) 2-letter accounting code (PAX) that identifies the carrier. * Encoding: ASCII * Example: KLM = KL * minLength: 2 characters * maxLength: 2 characters * Format: Alphanumeric (A-Z, a-z, 0-9) * Must not start with a space or be all spaces. * **additionalData key:** `airline.airline_designator_code`
     */
     "designatorCode"?: string;
     /**
-    * A code that identifies the type of item bought. The description of the code can appear on credit card statements. * Encoding: ASCII * Example: Passenger ticket = 01 * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.document_type`
+    * A code that identifies the type of item bought. The description of the code can appear on credit card statements. * Encoding: ASCII * Format: Numeric (0-9) * Example: Passenger ticket = 01 * minLength: 2 characters * maxLength: 2 characters * **additionalData key:** `airline.document_type`
     */
     "documentType"?: string;
     /**
@@ -46,7 +46,7 @@ export class Airline {
     "flightDate"?: Date;
     "legs"?: Array<Leg>;
     /**
-    * The passenger\'s name, initials, and title. * Format: last name + first name or initials + title * Example: *FLYER / MARY MS* * minLength: 1 character * maxLength: 20 characters * If you send more than 20 characters, the name is truncated * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.passenger_name`
+    * The passenger\'s name, initials, and title. * Format: last name + first name or initials + title * Example: *FLYER / MARY MS* * minLength: 1 character * maxLength: 49 characters * The name is truncated to 20 characters for Visa clearing. * Allowed characters: letters, digits, spaces, and `\' ’ . _ * / \\ , : & -` * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `airline.passenger_name`
     */
     "passengerName": string;
     "passengers"?: Array<Passenger>;

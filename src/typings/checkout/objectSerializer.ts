@@ -7,7 +7,6 @@ import { AdditionalData3DSecure } from "./additionalData3DSecure";
 import { AdditionalDataAirline } from "./additionalDataAirline";
 import { AdditionalDataCarRental } from "./additionalDataCarRental";
 import { AdditionalDataCommon } from "./additionalDataCommon";
-import { AdditionalDataLevel23 } from "./additionalDataLevel23";
 import { AdditionalDataLodging } from "./additionalDataLodging";
 import { AdditionalDataOpenInvoice } from "./additionalDataOpenInvoice";
 import { AdditionalDataOpi } from "./additionalDataOpi";
@@ -16,7 +15,6 @@ import { AdditionalDataRetry } from "./additionalDataRetry";
 import { AdditionalDataRisk } from "./additionalDataRisk";
 import { AdditionalDataRiskStandalone } from "./additionalDataRiskStandalone";
 import { AdditionalDataSubMerchant } from "./additionalDataSubMerchant";
-import { AdditionalDataTemporaryServices } from "./additionalDataTemporaryServices";
 import { AdditionalDataWallets } from "./additionalDataWallets";
 import { Address } from "./address";
 import { AffirmDetails } from "./affirmDetails";
@@ -229,6 +227,9 @@ import { SepaDirectDebitDetails } from "./sepaDirectDebitDetails";
 import { SepaDirectDebitDonations } from "./sepaDirectDebitDonations";
 import { ServiceError } from "./serviceError";
 import { SessionAmountUpdate } from "./sessionAmountUpdate";
+import { SessionPatchLineItem } from "./sessionPatchLineItem";
+import { SessionPatchSplit } from "./sessionPatchSplit";
+import { SessionPatchSplitAmount } from "./sessionPatchSplitAmount";
 import { SessionResultResponse } from "./sessionResultResponse";
 import { ShopperIdPaymentMethod } from "./shopperIdPaymentMethod";
 import { ShopperInteractionDevice } from "./shopperInteractionDevice";
@@ -265,6 +266,8 @@ import { ThreeDSRequestorPriorAuthenticationInfo } from "./threeDSRequestorPrior
 import { ThreeDSecureData } from "./threeDSecureData";
 import { Ticket } from "./ticket";
 import { TokenMandate } from "./tokenMandate";
+import { TokenizedShopperTaxIdentification } from "./tokenizedShopperTaxIdentification";
+import { TokenizedTaxCalculation } from "./tokenizedTaxCalculation";
 import { TravelAgency } from "./travelAgency";
 import { TwintDetails } from "./twintDetails";
 import { UPIPaymentMethod } from "./uPIPaymentMethod";
@@ -324,8 +327,10 @@ let enumsMap: Set<string> = new Set<string>([
     "AncvDetails.TypeEnum",
     "AndroidPayDetails.TypeEnum",
     "ApplePayDetails.FundingSourceEnum",
+    "ApplePayDetails.SubtypeEnum",
     "ApplePayDetails.TypeEnum",
     "ApplePayDonations.FundingSourceEnum",
+    "ApplePayDonations.SubtypeEnum",
     "ApplePayDonations.TypeEnum",
     "AuPayDetails.TypeEnum",
     "AuthenticationData.AttemptAuthenticationEnum",
@@ -382,6 +387,7 @@ let enumsMap: Set<string> = new Set<string>([
     "DonationPaymentRequest.RecurringProcessingModelEnum",
     "DonationPaymentRequest.ShopperInteractionEnum",
     "DonationPaymentRequestPaymentMethod.FundingSourceEnum",
+    "DonationPaymentRequestPaymentMethod.SubtypeEnum",
     "DonationPaymentRequestPaymentMethod.TypeEnum",
     "DonationPaymentResponse.StatusEnum",
     "DragonpayDetails.TypeEnum",
@@ -394,8 +400,10 @@ let enumsMap: Set<string> = new Set<string>([
     "FundRecipient.WalletPurposeEnum",
     "GenericIssuerPaymentMethodDetails.TypeEnum",
     "GooglePayDetails.FundingSourceEnum",
+    "GooglePayDetails.SubtypeEnum",
     "GooglePayDetails.TypeEnum",
     "GooglePayDonations.FundingSourceEnum",
+    "GooglePayDonations.SubtypeEnum",
     "GooglePayDonations.TypeEnum",
     "IdealDetails.TypeEnum",
     "IdealDonations.TypeEnum",
@@ -425,8 +433,10 @@ let enumsMap: Set<string> = new Set<string>([
     "PayToDetails.TypeEnum",
     "PayUUpiDetails.TypeEnum",
     "PayWithGoogleDetails.FundingSourceEnum",
+    "PayWithGoogleDetails.SubtypeEnum",
     "PayWithGoogleDetails.TypeEnum",
     "PayWithGoogleDonations.FundingSourceEnum",
+    "PayWithGoogleDonations.SubtypeEnum",
     "PayWithGoogleDonations.TypeEnum",
     "Payment.ResultCodeEnum",
     "PaymentAmountUpdateRequest.AdjustAuthTypeEnum",
@@ -485,6 +495,7 @@ let enumsMap: Set<string> = new Set<string>([
     "SamsungPayDetails.TypeEnum",
     "SepaDirectDebitDetails.TypeEnum",
     "SepaDirectDebitDonations.TypeEnum",
+    "SessionPatchSplit.TypeEnum",
     "SessionResultResponse.StatusEnum",
     "Split.TypeEnum",
     "StandalonePaymentCancelResponse.StatusEnum",
@@ -492,6 +503,7 @@ let enumsMap: Set<string> = new Set<string>([
     "StoredPaymentMethodRequest.RecurringProcessingModelEnum",
     "SublimitStatus",
     "TaxIdentificationType",
+    "TaxVerificationResult",
     "ThreeDS2RequestData.AcctTypeEnum",
     "ThreeDS2RequestData.AddrMatchEnum",
     "ThreeDS2RequestData.ChallengeIndicatorEnum",
@@ -541,7 +553,6 @@ let typeMap: {[index: string]: any} = {
     "AdditionalDataAirline": AdditionalDataAirline,
     "AdditionalDataCarRental": AdditionalDataCarRental,
     "AdditionalDataCommon": AdditionalDataCommon,
-    "AdditionalDataLevel23": AdditionalDataLevel23,
     "AdditionalDataLodging": AdditionalDataLodging,
     "AdditionalDataOpenInvoice": AdditionalDataOpenInvoice,
     "AdditionalDataOpi": AdditionalDataOpi,
@@ -550,7 +561,6 @@ let typeMap: {[index: string]: any} = {
     "AdditionalDataRisk": AdditionalDataRisk,
     "AdditionalDataRiskStandalone": AdditionalDataRiskStandalone,
     "AdditionalDataSubMerchant": AdditionalDataSubMerchant,
-    "AdditionalDataTemporaryServices": AdditionalDataTemporaryServices,
     "AdditionalDataWallets": AdditionalDataWallets,
     "Address": Address,
     "AffirmDetails": AffirmDetails,
@@ -763,6 +773,9 @@ let typeMap: {[index: string]: any} = {
     "SepaDirectDebitDonations": SepaDirectDebitDonations,
     "ServiceError": ServiceError,
     "SessionAmountUpdate": SessionAmountUpdate,
+    "SessionPatchLineItem": SessionPatchLineItem,
+    "SessionPatchSplit": SessionPatchSplit,
+    "SessionPatchSplitAmount": SessionPatchSplitAmount,
     "SessionResultResponse": SessionResultResponse,
     "ShopperIdPaymentMethod": ShopperIdPaymentMethod,
     "ShopperInteractionDevice": ShopperInteractionDevice,
@@ -799,6 +812,8 @@ let typeMap: {[index: string]: any} = {
     "ThreeDSecureData": ThreeDSecureData,
     "Ticket": Ticket,
     "TokenMandate": TokenMandate,
+    "TokenizedShopperTaxIdentification": TokenizedShopperTaxIdentification,
+    "TokenizedTaxCalculation": TokenizedTaxCalculation,
     "TravelAgency": TravelAgency,
     "TwintDetails": TwintDetails,
     "UPIPaymentMethod": UPIPaymentMethod,

@@ -7,27 +7,27 @@
  * Do not edit this class manually.
  */
 
-import { Result } from "./result";
+import { TaxVerificationResult } from "./taxVerificationResult";
 import { VerifiedShopperTaxIdentification } from "./verifiedShopperTaxIdentification";
 
 
 export class VerifyShopperTaxIdentificationResponse {
     /**
-    * The human-readable reason for the unsuccessful result.
+    * The human-readable reason for an **invalid** verification result.
     */
     "reason"?: string;
     /**
-    * The reason code for the unsuccessful result, when available.
+    * The code for an **invalid** verification result. Current codes include:  * **invalidTaxIdentificationNumberFormat**: the tax identification number format is invalid. * **corporateTaxIdentificationNotAllowed**: a corporate tax identification number is not accepted for this merchant account. * **invalidTaxIdentificationNumber**: the tax identification number could not be verified as valid. * **verificationUnavailable**: the verification service did not return a response. * **missingVerifiedDetails**: verification did not return the required verified name or date of birth.  Additional codes can be introduced. Handle unrecognized codes using the `result` and `reason` fields. 
     */
     "reasonCode"?: string;
-    "result"?: Result;
+    "result"?: TaxVerificationResult;
     /**
-    * The unique reference for the verification attempt.
+    * The unique reference for the verification. Returned only when `result` is **valid**.
     */
     "taxVerificationReference"?: string;
     "verifiedShopperTaxIdentification"?: VerifiedShopperTaxIdentification | null;
     /**
-    * The opaque, encrypted, and signed token representing the successful verification. Required in /payments.
+    * The encrypted and signed token representing a successful verification. Returned only when `result` is **valid**. Submit this value as `shopperTaxIdentification.verifiedShopperTaxIdentificationToken` in `/payments` with the same `shopperReference` used for verification. The token expires 21600 seconds (six hours) after issuance by default. `/payments` rejects expired tokens. Call `/verifyShopperTaxIdentification` again to obtain a new token.
     */
     "verifiedShopperTaxIdentificationToken"?: string;
 
@@ -51,7 +51,7 @@ export class VerifyShopperTaxIdentificationResponse {
         {
             "name": "result",
             "baseName": "result",
-            "type": "Result",
+            "type": "TaxVerificationResult",
             "format": ""
         },
         {
