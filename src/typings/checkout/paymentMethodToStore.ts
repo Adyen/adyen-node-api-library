@@ -50,9 +50,17 @@ export class PaymentMethodToStore {
     */
     "holderName"?: string;
     /**
+    * The network transaction reference associated with the stored payment method.
+    */
+    "networkTxReference"?: string;
+    /**
     * The card number. Only collect raw card data if you are [fully PCI compliant](https://docs.adyen.com/development-resources/pci-dss-compliance-guide).
     */
     "number"?: string;
+    /**
+    * The Mastercard transaction link ID from the original transaction. Send the value exactly as you received it. Must be 22 printable ASCII characters.  This parameter is ignored if:   * The payment method is not Mastercard.   * The value has an invalid format.   * `networkTxReference` is missing or invalid.
+    */
+    "transactionLinkId"?: string;
     /**
     * Set to **scheme**.
     */
@@ -124,8 +132,20 @@ export class PaymentMethodToStore {
             "format": ""
         },
         {
+            "name": "networkTxReference",
+            "baseName": "networkTxReference",
+            "type": "string",
+            "format": ""
+        },
+        {
             "name": "number",
             "baseName": "number",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "transactionLinkId",
+            "baseName": "transactionLinkId",
             "type": "string",
             "format": ""
         },

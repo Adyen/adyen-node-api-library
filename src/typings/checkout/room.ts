@@ -14,7 +14,7 @@ export class Room {
     */
     "numberOfNights"?: number;
     /**
-    * Room rate per night, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.room[N].rate`
+    * Room rate per night, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * **additionalData key:** `lodging.room[N].rate`
     */
     "rate"?: number;
 

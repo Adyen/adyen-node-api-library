@@ -14,7 +14,7 @@ export class ReturnInfo {
     */
     "city"?: string;
     /**
-    * The country where the car must be returned, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * maxLength: 2 characters * **additionalData key:** `carRental.returnCountry`
+    * The country where the car must be returned, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * minLength: 2 characters * maxLength: 2 characters * Must contain only letters (A-Z, a-z). * **additionalData key:** `carRental.returnCountry`
     */
     "countryCode"?: string;
     /**
@@ -26,7 +26,7 @@ export class ReturnInfo {
     */
     "locationId"?: string;
     /**
-    * The state or province where the car must be returned. * Format: ASCII * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.returnStateProvince`
+    * The state or province where the car must be returned. * Format: ASCII * maxLength: 3 characters * Must contain only letters (A-Z, a-z). * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.returnStateProvince`
     */
     "stateOrProvince"?: string;
 
