@@ -987,7 +987,7 @@ describe("Checkout", (): void => {
 
         await expect(
             checkoutService.RecurringApi.deleteTokenForStoredPaymentDetails("12321", "myShopperReference", "myMerchantAccount"),
-        ).resolves.not.toThrowError();
+        ).resolves.not.toThrow();
 
     });
 

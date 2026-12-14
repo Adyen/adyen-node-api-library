@@ -1,6 +1,5 @@
 src/
-.eslintignore
-.eslintrc.js
+eslint.config.js
 .gitignore
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
