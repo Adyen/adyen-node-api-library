@@ -12,9 +12,9 @@ module.exports = [
       reportUnusedDisableDirectives: "off",
     },
   },
-  // Override for src/typings/**/*.ts — only unused-imports
+  // Set up parser and plugins for all TS files
   {
-    files: ["src/typings/**/*.ts"],
+    files: ["**/*.ts"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -28,6 +28,10 @@ module.exports = [
       "@typescript-eslint": tsPlugin,
       "unused-imports": unusedImports,
     },
+  },
+  // Override for src/typings/**/*.ts — only unused-imports
+  {
+    files: ["src/typings/**/*.ts"],
     rules: {
       "unused-imports/no-unused-imports": "warn",
     },
@@ -36,19 +40,6 @@ module.exports = [
   {
     files: ["**/*.ts"],
     ignores: ["src/typings/**/*.ts"],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaVersion: 2018,
-        sourceType: "module",
-        project: path.resolve(__dirname, "./tsconfig.json"),
-        tsconfigRootDir: __dirname,
-      },
-    },
-    plugins: {
-      "@typescript-eslint": tsPlugin,
-      "unused-imports": unusedImports,
-    },
     rules: {
       quotes: ["error", "double"],
       semi: ["error", "always"],

@@ -61,7 +61,6 @@
     "@types/node": "18.19.69"
   },
   "overrides": {
-    "glob": "^14.0.6",
     "lodash": "^4.18.0",
     "lodash-es": "^4.18.0",
     "micromatch": "^4.0.8",
@@ -70,7 +69,17 @@
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^4.3.2"
     },
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
     "test-exclude": {
+      "glob": "^14.0.6",
       "minimatch": "^11.0.9"
     }
   }
