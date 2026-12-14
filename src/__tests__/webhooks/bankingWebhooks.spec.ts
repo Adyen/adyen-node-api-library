@@ -997,7 +997,7 @@ describe("BankingWebhooks Tests", function (): void {
         const invalidJsonString = "{ invalid json }";
         expect(() => {
             new DisputeWebhooksHandler(invalidJsonString);
-        }).toThrowError(SyntaxError);
+        }).toThrow(SyntaxError);
     });
 
 });
