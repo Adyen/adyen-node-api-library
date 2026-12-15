@@ -108,6 +108,29 @@ describe("HttpURLConnectionClient", () => {
         expect(redirectedBody.equals(body)).toBe(true);
     });
 
+    test.each([
+        "http://checkout-test.adyen.com/v71/payments",
+        "http://custom-url.adyenpayments.com/v71/payments",
+    ])("does not replay credentials when a 308 redirects to plain HTTP: %s", async (location) => {
+        const redirectScope = nock("https://checkout-test.adyen.com")
+            .post("/v71/payments")
+            .reply(308, "", { Location: location });
+        const insecureUrl = new URL(location);
+        const insecureScope = nock(insecureUrl.origin)
+            .post(insecureUrl.pathname)
+            .reply(200, "{}");
+
+        await expect(client.request(
+            "https://checkout-test.adyen.com/v71/payments",
+            "{\"amount\":1}",
+            new Config({ apiKey: "test-api-key", environment: EnvironmentEnum.TEST }),
+            true,
+        )).rejects.toThrow(`Redirect to host ${insecureUrl.hostname} is not allowed.`);
+
+        expect(redirectScope.isDone()).toBe(true);
+        expect(insecureScope.isDone()).toBe(false);
+    });
+
     describe("multi-byte characters split across response chunks", () => {
         const name = "José Müller 北京 😀";
         const config = new Config({apiKey: "test-api-key", environment: EnvironmentEnum.TEST});
@@ -156,7 +179,7 @@ describe("HttpURLConnectionClient", () => {
         test.each([
             "https://example.adyen.com/path",
             "https://sub.adyen.com",
-            "http://another.adyen.com/a/b/c?q=1",
+            "https://another.adyen.com/a/b/c?q=1",
             "https://checkout-test.adyen.com",
             "https://custom-url.adyenpayments.com",
         ])("should return true for valid adyen.com domain: %s", (location) => {
@@ -200,6 +223,19 @@ describe("HttpURLConnectionClient", () => {
             "adyen.com",
             "//adyen.com/path",
         ])("should return false for malformed URLs: %s", (location) => {
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore - testing a private method
+            expect(client.verifyLocation(location)).toBe(false);
+        });
+
+        test.each([
+            "http://another.adyen.com/a/b/c?q=1",
+            "http://checkout-test.adyen.com",
+            "HTTP://sub.ADYEN.com",
+            "http://custom-url.adyenpayments.com",
+            "ws://checkout-test.adyen.com",
+            "ftp://checkout-test.adyen.com",
+        ])("should return false for non-HTTPS Adyen URLs: %s", (location) => {
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore - testing a private method
             expect(client.verifyLocation(location)).toBe(false);

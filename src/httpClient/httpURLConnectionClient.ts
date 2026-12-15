@@ -325,9 +325,10 @@ class HttpURLConnectionClient implements ClientInterface {
     private verifyLocation(location: string): boolean {
         try {
             const url = new URL(location);
-            // allow-list of trusted domains (*.adyen.com, *.adyenpayments.com)
+            // Only follow redirects over HTTPS to trusted domains (*.adyen.com, *.adyenpayments.com):
+            // the redirected request replays the original credentials and body.
             const allowedHostnameRegex = /(\.adyen\.com|\.adyenpayments\.com)$/i;
-            return allowedHostnameRegex.test(url.hostname);
+            return url.protocol.toLowerCase() === "https:" && allowedHostnameRegex.test(url.hostname);
         } catch (e) {
             return false;
         }
