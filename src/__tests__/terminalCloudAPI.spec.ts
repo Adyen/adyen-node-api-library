@@ -53,6 +53,18 @@ describe("Terminal Cloud API", (): void => {
     }
   });
 
+  test("should add applicationInfo to the SaleToAcquirerData of a payment request", async (): Promise<void> => {
+    let body: terminal.TerminalApiRequest | undefined;
+    scope.post("/sync", (b) => { body = b; return true; }).reply(200, syncRes);
+
+    await terminalCloudAPI.sync(createTerminalAPIPaymentRequest());
+
+    const saleToAcquirerData = body?.SaleToPOIRequest.PaymentRequest?.SaleData.SaleToAcquirerData as string;
+    expect(typeof saleToAcquirerData).toBe("string");
+    const decoded = JSON.parse(Buffer.from(saleToAcquirerData, "base64").toString("utf-8"));
+    expect(decoded.applicationInfo.adyenLibrary.name).toBeDefined();
+  });
+
   test("should make a sync payment request", async (): Promise<void> => {
     scope.post("/sync").reply(200, syncRes);
 

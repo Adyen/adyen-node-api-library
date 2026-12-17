@@ -43,13 +43,13 @@ class TerminalCloudAPI extends Service {
     }
 
     private static setApplicationInfo(request: TerminalApiRequest): TerminalApiRequest {
-        if (request.SaleToPOIRequest.PaymentRequest) {
+        const paymentRequest = request.SaleToPOIRequest.PaymentRequest;
+        // A string SaleToAcquirerData is already encoded by the caller and is left untouched.
+        if (paymentRequest && typeof paymentRequest.SaleData?.SaleToAcquirerData !== "string") {
             const applicationInfo = new ApplicationInfo();
             const saleToAcquirerData = { applicationInfo };
-            const saleData = { saleToAcquirerData };
-            const paymentRequest = { saleData };
-            const saleToPOIRequest = { paymentRequest };
-            const reqWithAppInfo = { saleToPOIRequest };
+            const saleData = { SaleToAcquirerData: saleToAcquirerData };
+            const reqWithAppInfo = { SaleToPOIRequest: { PaymentRequest: { SaleData: saleData } } };
 
             mergeDeep(request, reqWithAppInfo);
         }
