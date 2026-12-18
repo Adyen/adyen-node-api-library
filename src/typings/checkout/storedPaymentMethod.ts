@@ -82,6 +82,10 @@ export class StoredPaymentMethod {
     */
     "supportedShopperInteractions"?: Array<string>;
     /**
+    * The Mastercard transaction link ID associated with the stored payment method. Treat this value as an opaque identifier.
+    */
+    "transactionLinkId"?: string;
+    /**
     * The type of payment method.
     */
     "type"?: string;
@@ -197,6 +201,12 @@ export class StoredPaymentMethod {
             "name": "supportedShopperInteractions",
             "baseName": "supportedShopperInteractions",
             "type": "Array<string>",
+            "format": ""
+        },
+        {
+            "name": "transactionLinkId",
+            "baseName": "transactionLinkId",
+            "type": "string",
             "format": ""
         },
         {
