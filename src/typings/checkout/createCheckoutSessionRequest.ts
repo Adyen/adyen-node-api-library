@@ -12,6 +12,7 @@ import { Amount } from "./amount";
 import { ApplicationInfo } from "./applicationInfo";
 import { AuthenticationData } from "./authenticationData";
 import { BillingAddress } from "./billingAddress";
+import { BrTaxCalculation } from "./brTaxCalculation";
 import { CheckoutSessionInstallmentOption } from "./checkoutSessionInstallmentOption";
 import { CheckoutSessionThreeDS2RequestData } from "./checkoutSessionThreeDS2RequestData";
 import { Company } from "./company";
@@ -53,7 +54,7 @@ export class CreateCheckoutSessionRequest {
     */
     "captureDelayHours"?: number;
     /**
-    * The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.  Possible values: * **iOS** * **Android** * **Web**
+    * The platform where a payment transaction takes place. This field is optional for filtering out payment methods that are only available on specific platforms. If this value is not set, then we will try to infer it from the `sdkVersion` or `token`.  Possible values: * **iOS** * **Android** * **Web**  Not supported when `mode` is **hosted**.
     */
     "channel"?: CreateCheckoutSessionRequest.ChannelEnum;
     "company"?: Company | null;
@@ -115,7 +116,7 @@ export class CreateCheckoutSessionRequest {
     */
     "metadata"?: { [key: string]: string; };
     /**
-    * Indicates the type of front end integration. Possible values: * **embedded** (default): Drop-in or Components integration * **hosted**: Hosted Checkout integration
+    * Indicates the type of front end integration. Possible values: * **embedded** (default): Drop-in or Components integration * **hosted**: Hosted Checkout integration  The following fields are not supported when `mode` is **hosted**: `authenticationData`, `channel`, `fundOrigin`, `fundRecipient`, `platformChargebackLogic`, `redirectFromIssuerMethod`, `redirectToIssuerMethod`, `shopperIP`, `threeDSAuthenticationOnly`.
     */
     "mode"?: CreateCheckoutSessionRequest.ModeEnum;
     "mpiData"?: ThreeDSecureData | null;
@@ -137,11 +138,11 @@ export class CreateCheckoutSessionRequest {
     */
     "recurringProcessingModel"?: CreateCheckoutSessionRequest.RecurringProcessingModelEnum;
     /**
-    * Specifies the redirect method (GET or POST) when redirecting back from the issuer.
+    * Specifies the redirect method (GET or POST) when redirecting back from the issuer.  Not supported when `mode` is **hosted**.
     */
     "redirectFromIssuerMethod"?: string;
     /**
-    * Specifies the redirect method (GET or POST) when redirecting to the issuer.
+    * Specifies the redirect method (GET or POST) when redirecting to the issuer.  Not supported when `mode` is **hosted**.
     */
     "redirectToIssuerMethod"?: string;
     /**
@@ -162,7 +163,7 @@ export class CreateCheckoutSessionRequest {
     */
     "shopperEmail"?: string;
     /**
-    * The shopper\'s IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks). > Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).
+    * The shopper\'s IP address. We recommend that you provide this data, as it is used in a number of risk checks (for instance, number of payment attempts or location-based checks). > Required for Visa and JCB transactions that require 3D Secure 2 authentication for all web and mobile integrations, if you did not include the `shopperEmail`. For native mobile integrations, the field is required to support cases where authentication is routed to the redirect flow. This field is also mandatory for some merchants depending on your business model. For more information, [contact Support](https://www.adyen.help/hc/en-us/requests/new).  Not supported when `mode` is **hosted**.
     */
     "shopperIP"?: string;
     /**
@@ -218,6 +219,7 @@ export class CreateCheckoutSessionRequest {
     * Indicates if the details of the payment method will be stored for the shopper. Possible values: * **disabled** – No details will be stored (default). * **askForConsent** – If the `shopperReference` is provided, the Drop-in/Component shows a checkbox where the shopper can select to store their payment details for card payments. * **enabled** – If the `shopperReference` is provided, the details will be stored without asking the shopper for consent.
     */
     "storePaymentMethodMode"?: CreateCheckoutSessionRequest.StorePaymentMethodModeEnum;
+    "taxCalculation"?: BrTaxCalculation | null;
     /**
     * The shopper\'s telephone number.  The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication. > Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`.
     */
@@ -229,7 +231,7 @@ export class CreateCheckoutSessionRequest {
     "thirdPartyTokenRedundancyInfo"?: ThirdPartyTokenRedundancyInfo | null;
     "threeDS2RequestData"?: CheckoutSessionThreeDS2RequestData | null;
     /**
-    * Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.Default: **false**.
+    * Required to trigger the [authentication-only flow](https://docs.adyen.com/online-payments/3d-secure/authentication-only/). If set to **true**, you will only perform the 3D Secure 2 authentication, and will not proceed to the payment authorization.  Default: **false**.  Not supported when `mode` is **hosted**.
     *
 	* @deprecated since Adyen Checkout API v69
 	* Use `authenticationData.authenticationOnly` instead.
@@ -597,6 +599,12 @@ export class CreateCheckoutSessionRequest {
             "name": "storePaymentMethodMode",
             "baseName": "storePaymentMethodMode",
             "type": "CreateCheckoutSessionRequest.StorePaymentMethodModeEnum",
+            "format": ""
+        },
+        {
+            "name": "taxCalculation",
+            "baseName": "taxCalculation",
+            "type": "BrTaxCalculation | null",
             "format": ""
         },
         {

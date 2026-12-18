@@ -101,6 +101,10 @@ export class StoredPaymentMethodResource {
     */
     "supportedRecurringProcessingModels"?: Array<string>;
     /**
+    * The Mastercard transaction link ID associated with the stored card details, from the original transaction.  Send the value exactly as you received it.  You must also include a valid value in `networkTxReference`.
+    */
+    "transactionLinkId"?: string;
+    /**
     * The type of payment method.
     */
     "type"?: string;
@@ -252,6 +256,12 @@ export class StoredPaymentMethodResource {
             "name": "supportedRecurringProcessingModels",
             "baseName": "supportedRecurringProcessingModels",
             "type": "Array<string>",
+            "format": ""
+        },
+        {
+            "name": "transactionLinkId",
+            "baseName": "transactionLinkId",
+            "type": "string",
             "format": ""
         },
         {
