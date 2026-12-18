@@ -9,6 +9,5 @@
 
 export enum ExecutionResult {
     Failed = 'failed',
-    Succeeded = 'succeeded',
-    Skipped = 'skipped'
+    Succeeded = 'succeeded'
 }

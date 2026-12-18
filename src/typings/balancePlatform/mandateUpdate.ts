@@ -12,7 +12,7 @@ export class MandateUpdate {
     /**
     * The unique identifier of the payment instrument linked to the mandate.
     */
-    "paymentInstrumentId"?: any | null;
+    "paymentInstrumentId"?: string | null;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -22,7 +22,7 @@ export class MandateUpdate {
         {
             "name": "paymentInstrumentId",
             "baseName": "paymentInstrumentId",
-            "type": "any | null",
+            "type": "string | null",
             "format": ""
         }    ];
 
