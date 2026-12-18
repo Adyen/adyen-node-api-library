@@ -7,10 +7,12 @@
  * Do not edit this class manually.
  */
 
+import { AccountAccess } from "./accountAccess";
 import { Name2 } from "./name2";
 
 
 export class UpdateCompanyUserRequest {
+    "accountAccess"?: AccountAccess | null;
     /**
     * The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.
     */
@@ -20,7 +22,7 @@ export class UpdateCompanyUserRequest {
     */
     "active"?: boolean;
     /**
-    * The list of [merchant accounts](https://docs.adyen.com/account/account-structure#merchant-accounts) to associate the user with.
+    * The list of [merchant accounts](https://docs.adyen.com/account/account-structure#merchant-accounts) to associate the user with. Replaces the explicit merchant assignments. When omitted, existing merchant assignments remain unchanged. An empty list removes explicit merchant assignments. This field does not change company assignments.
     */
     "associatedMerchantAccounts"?: Array<string>;
     /**
@@ -46,6 +48,12 @@ export class UpdateCompanyUserRequest {
     static readonly mapping: {[index: string]: string} | undefined = undefined;
 
     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
+        {
+            "name": "accountAccess",
+            "baseName": "accountAccess",
+            "type": "AccountAccess | null",
+            "format": ""
+        },
         {
             "name": "accountGroups",
             "baseName": "accountGroups",

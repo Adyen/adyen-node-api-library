@@ -14,9 +14,17 @@ export class ReceiptOptions {
     */
     "headerLine1"?: string;
     /**
+    * The text style of the first header line on the receipt. Default: **emphasis**.  Possible values: * **normal**: regular text. * **emphasis**: bold text.
+    */
+    "headerLine1Format"?: ReceiptOptions.HeaderLine1FormatEnum | null;
+    /**
     * The text of the second header line to be shown on the receipt.
     */
     "headerLine2"?: string;
+    /**
+    * The text style of the second header line on the receipt. Default: **emphasis**.  Possible values: * **normal**: regular text. * **emphasis**: bold text.
+    */
+    "headerLine2Format"?: ReceiptOptions.HeaderLine2FormatEnum | null;
     /**
     * The receipt logo converted to a Base64-encoded string. The image must be a .bmp file of < 256 KB, dimensions 240 (H) x 384 (W) px.
     */
@@ -42,9 +50,21 @@ export class ReceiptOptions {
             "format": ""
         },
         {
+            "name": "headerLine1Format",
+            "baseName": "headerLine1Format",
+            "type": "ReceiptOptions.HeaderLine1FormatEnum | null",
+            "format": ""
+        },
+        {
             "name": "headerLine2",
             "baseName": "headerLine2",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "headerLine2Format",
+            "baseName": "headerLine2Format",
+            "type": "ReceiptOptions.HeaderLine2FormatEnum | null",
             "format": ""
         },
         {
@@ -74,3 +94,13 @@ export class ReceiptOptions {
     }
 }
 
+export namespace ReceiptOptions {
+    export enum HeaderLine1FormatEnum {
+        Normal = 'normal',
+        Emphasis = 'emphasis'
+    }
+    export enum HeaderLine2FormatEnum {
+        Normal = 'normal',
+        Emphasis = 'emphasis'
+    }
+}

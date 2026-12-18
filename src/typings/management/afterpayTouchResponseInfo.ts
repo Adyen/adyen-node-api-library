@@ -10,7 +10,7 @@
 
 export class AfterpayTouchResponseInfo {
     /**
-    * Support Email
+    * Your customer support email address, used by Afterpay as your support contact. Use a real support email address that you monitor. Do not use a placeholder, no-reply, internal, or personal email address.
     */
     "supportEmail"?: string;
     /**

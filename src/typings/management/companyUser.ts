@@ -7,12 +7,14 @@
  * Do not edit this class manually.
  */
 
+import { AccountAccess } from "./accountAccess";
 import { Links } from "./links";
 import { Name } from "./name";
 
 
 export class CompanyUser {
     "_links"?: Links | null;
+    "accountAccess"?: AccountAccess | null;
     /**
     * The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.
     */
@@ -60,6 +62,12 @@ export class CompanyUser {
             "name": "_links",
             "baseName": "_links",
             "type": "Links | null",
+            "format": ""
+        },
+        {
+            "name": "accountAccess",
+            "baseName": "accountAccess",
+            "type": "AccountAccess | null",
             "format": ""
         },
         {
