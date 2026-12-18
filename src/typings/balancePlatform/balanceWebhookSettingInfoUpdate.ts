@@ -15,7 +15,7 @@ export class BalanceWebhookSettingInfoUpdate {
     /**
     * The array of conditions a balance change must meet for Adyen to send the webhook.
     */
-    "conditions"?: Array<Condition>;
+    "conditions"?: Array<Condition> | null;
     /**
     * The three-character [ISO currency code](https://docs.adyen.com/development-resources/currency-codes) of the balance.
     */
@@ -38,7 +38,7 @@ export class BalanceWebhookSettingInfoUpdate {
         {
             "name": "conditions",
             "baseName": "conditions",
-            "type": "Array<Condition>",
+            "type": "Array<Condition> | null",
             "format": ""
         },
         {
