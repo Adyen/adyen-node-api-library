@@ -7,10 +7,12 @@
  * Do not edit this class manually.
  */
 
+import { AccountAccess } from "./accountAccess";
 import { Name } from "./name";
 
 
 export class CreateCompanyUserRequest {
+    "accountAccess"?: AccountAccess | null;
     /**
     * The list of [account groups](https://docs.adyen.com/account/account-structure#account-groups) associated with this user.
     */
@@ -46,6 +48,12 @@ export class CreateCompanyUserRequest {
     static readonly mapping: {[index: string]: string} | undefined = undefined;
 
     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
+        {
+            "name": "accountAccess",
+            "baseName": "accountAccess",
+            "type": "AccountAccess | null",
+            "format": ""
+        },
         {
             "name": "accountGroups",
             "baseName": "accountGroups",

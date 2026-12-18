@@ -7,12 +7,20 @@
  * Do not edit this class manually.
  */
 
+import { Accessibility } from "./accessibility";
+import { Volume } from "./volume";
+
 
 export class Hardware {
+    "accessibility"?: Accessibility | null;
     /**
     * The brightness of the display when the terminal is being used, expressed as a percentage.
     */
     "displayMaximumBackLight"?: number;
+    /**
+    * The time, in minutes, between maintenance calls, when the terminal checks the Adyen platform for pending configuration changes or releases. By default, the maintenance interval is 180 minutes. Minimum value: 15, maximum value: 720.
+    */
+    "maintenanceInterval"?: number;
     /**
     * The hour of the day when the terminal is set to reset the Totals report. By default, the reset hour is at 6:00 AM in the timezone of the terminal. Minimum value: 0, maximum value: 23.
     */
@@ -21,6 +29,7 @@ export class Hardware {
     * The hour of the day when the terminal is set to reboot to apply the configuration and software updates. By default, the restart hour is at 6:00 AM in the timezone of the terminal. Minimum value: 0, maximum value: 23.
     */
     "restartHour"?: number;
+    "volume"?: Volume | null;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -28,8 +37,20 @@ export class Hardware {
 
     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
         {
+            "name": "accessibility",
+            "baseName": "accessibility",
+            "type": "Accessibility | null",
+            "format": ""
+        },
+        {
             "name": "displayMaximumBackLight",
             "baseName": "displayMaximumBackLight",
+            "type": "number",
+            "format": "int32"
+        },
+        {
+            "name": "maintenanceInterval",
+            "baseName": "maintenanceInterval",
             "type": "number",
             "format": "int32"
         },
@@ -44,6 +65,12 @@ export class Hardware {
             "baseName": "restartHour",
             "type": "number",
             "format": "int32"
+        },
+        {
+            "name": "volume",
+            "baseName": "volume",
+            "type": "Volume | null",
+            "format": ""
         }    ];
 
     static getAttributeTypeMap() {
