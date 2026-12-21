@@ -7,7 +7,6 @@ import { AdditionalData3DSecure } from "./additionalData3DSecure";
 import { AdditionalDataAirline } from "./additionalDataAirline";
 import { AdditionalDataCarRental } from "./additionalDataCarRental";
 import { AdditionalDataCommon } from "./additionalDataCommon";
-import { AdditionalDataLevel23 } from "./additionalDataLevel23";
 import { AdditionalDataLodging } from "./additionalDataLodging";
 import { AdditionalDataOpenInvoice } from "./additionalDataOpenInvoice";
 import { AdditionalDataOpi } from "./additionalDataOpi";
@@ -16,7 +15,6 @@ import { AdditionalDataRetry } from "./additionalDataRetry";
 import { AdditionalDataRisk } from "./additionalDataRisk";
 import { AdditionalDataRiskStandalone } from "./additionalDataRiskStandalone";
 import { AdditionalDataSubMerchant } from "./additionalDataSubMerchant";
-import { AdditionalDataTemporaryServices } from "./additionalDataTemporaryServices";
 import { AdditionalDataWallets } from "./additionalDataWallets";
 import { Address } from "./address";
 import { AffirmDetails } from "./affirmDetails";
@@ -43,6 +41,7 @@ import { BalanceCheckResponse } from "./balanceCheckResponse";
 import { BillDeskDetails } from "./billDeskDetails";
 import { BillingAddress } from "./billingAddress";
 import { BlikDetails } from "./blikDetails";
+import { BrTaxCalculation } from "./brTaxCalculation";
 import { BrowserInfo } from "./browserInfo";
 import { CalculateTaxRequest } from "./calculateTaxRequest";
 import { CalculateTaxResponse } from "./calculateTaxResponse";
@@ -112,6 +111,7 @@ import { EnhancedSchemeData } from "./enhancedSchemeData";
 import { ExternalPlatform } from "./externalPlatform";
 import { ExternalTokenDetails } from "./externalTokenDetails";
 import { FastlaneDetails } from "./fastlaneDetails";
+import { FiscalDocument } from "./fiscalDocument";
 import { Folio } from "./folio";
 import { ForexQuote } from "./forexQuote";
 import { FraudCheckResult } from "./fraudCheckResult";
@@ -183,6 +183,7 @@ import { PaymentRefundRequest } from "./paymentRefundRequest";
 import { PaymentRefundResponse } from "./paymentRefundResponse";
 import { PaymentRequest } from "./paymentRequest";
 import { PaymentRequestPaymentMethodClass } from "./paymentRequestPaymentMethod";
+import { PaymentRequestTaxCalculationClass } from "./paymentRequestTaxCalculation";
 import { PaymentResponse } from "./paymentResponse";
 import { PaymentResponseActionClass } from "./paymentResponseAction";
 import { PaymentReversalRequest } from "./paymentReversalRequest";
@@ -229,6 +230,9 @@ import { SepaDirectDebitDetails } from "./sepaDirectDebitDetails";
 import { SepaDirectDebitDonations } from "./sepaDirectDebitDonations";
 import { ServiceError } from "./serviceError";
 import { SessionAmountUpdate } from "./sessionAmountUpdate";
+import { SessionPatchLineItem } from "./sessionPatchLineItem";
+import { SessionPatchSplit } from "./sessionPatchSplit";
+import { SessionPatchSplitAmount } from "./sessionPatchSplitAmount";
 import { SessionResultResponse } from "./sessionResultResponse";
 import { ShopperIdPaymentMethod } from "./shopperIdPaymentMethod";
 import { ShopperInteractionDevice } from "./shopperInteractionDevice";
@@ -248,6 +252,7 @@ import { SubMerchant } from "./subMerchant";
 import { SubMerchantInfo } from "./subMerchantInfo";
 import { Surcharge } from "./surcharge";
 import { TaxAmount } from "./taxAmount";
+import { TaxAmountEntry } from "./taxAmountEntry";
 import { TaxCalculation } from "./taxCalculation";
 import { TaxCalculationComponent } from "./taxCalculationComponent";
 import { TaxCalculationContext } from "./taxCalculationContext";
@@ -265,6 +270,8 @@ import { ThreeDSRequestorPriorAuthenticationInfo } from "./threeDSRequestorPrior
 import { ThreeDSecureData } from "./threeDSecureData";
 import { Ticket } from "./ticket";
 import { TokenMandate } from "./tokenMandate";
+import { TokenizedShopperTaxIdentification } from "./tokenizedShopperTaxIdentification";
+import { TokenizedTaxCalculation } from "./tokenizedTaxCalculation";
 import { TravelAgency } from "./travelAgency";
 import { TwintDetails } from "./twintDetails";
 import { UPIPaymentMethod } from "./uPIPaymentMethod";
@@ -324,8 +331,10 @@ let enumsMap: Set<string> = new Set<string>([
     "AncvDetails.TypeEnum",
     "AndroidPayDetails.TypeEnum",
     "ApplePayDetails.FundingSourceEnum",
+    "ApplePayDetails.SubtypeEnum",
     "ApplePayDetails.TypeEnum",
     "ApplePayDonations.FundingSourceEnum",
+    "ApplePayDonations.SubtypeEnum",
     "ApplePayDonations.TypeEnum",
     "AuPayDetails.TypeEnum",
     "AuthenticationData.AttemptAuthenticationEnum",
@@ -335,6 +344,7 @@ let enumsMap: Set<string> = new Set<string>([
     "BalanceCheckResponse.ResultCodeEnum",
     "BillDeskDetails.TypeEnum",
     "BlikDetails.TypeEnum",
+    "BrTaxCalculation.TaxCountryCodeEnum",
     "CalculationType",
     "CancelOrderResponse.ResultCodeEnum",
     "CarRental.RateTypeEnum",
@@ -382,6 +392,7 @@ let enumsMap: Set<string> = new Set<string>([
     "DonationPaymentRequest.RecurringProcessingModelEnum",
     "DonationPaymentRequest.ShopperInteractionEnum",
     "DonationPaymentRequestPaymentMethod.FundingSourceEnum",
+    "DonationPaymentRequestPaymentMethod.SubtypeEnum",
     "DonationPaymentRequestPaymentMethod.TypeEnum",
     "DonationPaymentResponse.StatusEnum",
     "DragonpayDetails.TypeEnum",
@@ -394,8 +405,10 @@ let enumsMap: Set<string> = new Set<string>([
     "FundRecipient.WalletPurposeEnum",
     "GenericIssuerPaymentMethodDetails.TypeEnum",
     "GooglePayDetails.FundingSourceEnum",
+    "GooglePayDetails.SubtypeEnum",
     "GooglePayDetails.TypeEnum",
     "GooglePayDonations.FundingSourceEnum",
+    "GooglePayDonations.SubtypeEnum",
     "GooglePayDonations.TypeEnum",
     "IdealDetails.TypeEnum",
     "IdealDonations.TypeEnum",
@@ -425,8 +438,10 @@ let enumsMap: Set<string> = new Set<string>([
     "PayToDetails.TypeEnum",
     "PayUUpiDetails.TypeEnum",
     "PayWithGoogleDetails.FundingSourceEnum",
+    "PayWithGoogleDetails.SubtypeEnum",
     "PayWithGoogleDetails.TypeEnum",
     "PayWithGoogleDonations.FundingSourceEnum",
+    "PayWithGoogleDonations.SubtypeEnum",
     "PayWithGoogleDonations.TypeEnum",
     "Payment.ResultCodeEnum",
     "PaymentAmountUpdateRequest.AdjustAuthTypeEnum",
@@ -460,6 +475,7 @@ let enumsMap: Set<string> = new Set<string>([
     "PaymentRequestPaymentMethod.TypeEnum",
     "PaymentRequestPaymentMethod.FeeTypeEnum",
     "PaymentRequestPaymentMethod.FundingSourceEnum",
+    "PaymentRequestTaxCalculation.TaxCountryCodeEnum",
     "PaymentResponse.ResultCodeEnum",
     "PaymentResponseAction.TypeEnum",
     "PaymentReversalResponse.StatusEnum",
@@ -485,13 +501,16 @@ let enumsMap: Set<string> = new Set<string>([
     "SamsungPayDetails.TypeEnum",
     "SepaDirectDebitDetails.TypeEnum",
     "SepaDirectDebitDonations.TypeEnum",
+    "SessionPatchSplit.TypeEnum",
     "SessionResultResponse.StatusEnum",
     "Split.TypeEnum",
     "StandalonePaymentCancelResponse.StatusEnum",
     "StoredPaymentMethodDetails.TypeEnum",
     "StoredPaymentMethodRequest.RecurringProcessingModelEnum",
     "SublimitStatus",
+    "TaxAmountEntry.TypeEnum",
     "TaxIdentificationType",
+    "TaxVerificationResult",
     "ThreeDS2RequestData.AcctTypeEnum",
     "ThreeDS2RequestData.AddrMatchEnum",
     "ThreeDS2RequestData.ChallengeIndicatorEnum",
@@ -520,6 +539,7 @@ let enumsMap: Set<string> = new Set<string>([
     "TokenMandate.BillingAttemptsRuleEnum",
     "TokenMandate.FrequencyEnum",
     "TokenMandate.RetryPolicyEnum",
+    "TokenizedTaxCalculation.TaxCountryCodeEnum",
     "TwintDetails.TypeEnum",
     "UpdatePaymentLinkRequest.StatusEnum",
     "UpiCollectDetails.TypeEnum",
@@ -541,7 +561,6 @@ let typeMap: {[index: string]: any} = {
     "AdditionalDataAirline": AdditionalDataAirline,
     "AdditionalDataCarRental": AdditionalDataCarRental,
     "AdditionalDataCommon": AdditionalDataCommon,
-    "AdditionalDataLevel23": AdditionalDataLevel23,
     "AdditionalDataLodging": AdditionalDataLodging,
     "AdditionalDataOpenInvoice": AdditionalDataOpenInvoice,
     "AdditionalDataOpi": AdditionalDataOpi,
@@ -550,7 +569,6 @@ let typeMap: {[index: string]: any} = {
     "AdditionalDataRisk": AdditionalDataRisk,
     "AdditionalDataRiskStandalone": AdditionalDataRiskStandalone,
     "AdditionalDataSubMerchant": AdditionalDataSubMerchant,
-    "AdditionalDataTemporaryServices": AdditionalDataTemporaryServices,
     "AdditionalDataWallets": AdditionalDataWallets,
     "Address": Address,
     "AffirmDetails": AffirmDetails,
@@ -577,6 +595,7 @@ let typeMap: {[index: string]: any} = {
     "BillDeskDetails": BillDeskDetails,
     "BillingAddress": BillingAddress,
     "BlikDetails": BlikDetails,
+    "BrTaxCalculation": BrTaxCalculation,
     "BrowserInfo": BrowserInfo,
     "CalculateTaxRequest": CalculateTaxRequest,
     "CalculateTaxResponse": CalculateTaxResponse,
@@ -646,6 +665,7 @@ let typeMap: {[index: string]: any} = {
     "ExternalPlatform": ExternalPlatform,
     "ExternalTokenDetails": ExternalTokenDetails,
     "FastlaneDetails": FastlaneDetails,
+    "FiscalDocument": FiscalDocument,
     "Folio": Folio,
     "ForexQuote": ForexQuote,
     "FraudCheckResult": FraudCheckResult,
@@ -717,6 +737,7 @@ let typeMap: {[index: string]: any} = {
     "PaymentRefundResponse": PaymentRefundResponse,
     "PaymentRequest": PaymentRequest,
     "PaymentRequestPaymentMethod": PaymentRequestPaymentMethodClass,
+    "PaymentRequestTaxCalculation": PaymentRequestTaxCalculationClass,
     "PaymentResponse": PaymentResponse,
     "PaymentResponseAction": PaymentResponseActionClass,
     "PaymentReversalRequest": PaymentReversalRequest,
@@ -763,6 +784,9 @@ let typeMap: {[index: string]: any} = {
     "SepaDirectDebitDonations": SepaDirectDebitDonations,
     "ServiceError": ServiceError,
     "SessionAmountUpdate": SessionAmountUpdate,
+    "SessionPatchLineItem": SessionPatchLineItem,
+    "SessionPatchSplit": SessionPatchSplit,
+    "SessionPatchSplitAmount": SessionPatchSplitAmount,
     "SessionResultResponse": SessionResultResponse,
     "ShopperIdPaymentMethod": ShopperIdPaymentMethod,
     "ShopperInteractionDevice": ShopperInteractionDevice,
@@ -782,6 +806,7 @@ let typeMap: {[index: string]: any} = {
     "SubMerchantInfo": SubMerchantInfo,
     "Surcharge": Surcharge,
     "TaxAmount": TaxAmount,
+    "TaxAmountEntry": TaxAmountEntry,
     "TaxCalculation": TaxCalculation,
     "TaxCalculationComponent": TaxCalculationComponent,
     "TaxCalculationContext": TaxCalculationContext,
@@ -799,6 +824,8 @@ let typeMap: {[index: string]: any} = {
     "ThreeDSecureData": ThreeDSecureData,
     "Ticket": Ticket,
     "TokenMandate": TokenMandate,
+    "TokenizedShopperTaxIdentification": TokenizedShopperTaxIdentification,
+    "TokenizedTaxCalculation": TokenizedTaxCalculation,
     "TravelAgency": TravelAgency,
     "TwintDetails": TwintDetails,
     "UPIPaymentMethod": UPIPaymentMethod,

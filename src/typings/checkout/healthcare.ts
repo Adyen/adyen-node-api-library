@@ -22,7 +22,7 @@ export class Healthcare {
     */
     "prescriptionValue"?: number;
     /**
-    * The total healthcare amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000
+    * The total healthcare amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * Must not be less than the sum of the positive values of prescriptionValue, visionPrescriptionValue, dentalValue, and otherMedicalValue. Zero and negative sub-amounts do not contribute to this sum. * Must not exceed the payment amount.
     */
     "totalHealthcareValue": number;
     /**
