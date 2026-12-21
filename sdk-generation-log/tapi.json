@@ -1,8 +1,8 @@
 {
   "service": "tapi",
   "project": "node",
-  "generatedAt": "2026-07-07T09:20:52Z",
-  "openapiCommitSha": "751b9cf57e10be73983157a912fc9aeb95920192",
-  "automationCommitSha": "5f1d5ab9643886ef722a2626e23afef8db5d52a6",
-  "libraryCommitSha": "9a6f62fec04ad6e9f2baa8937b565ceac7484d1c"
+  "generatedAt": "2026-12-21T14:08:23Z",
+  "openapiCommitSha": "a773487ff6fcdb3bffdf32bb2b13a7a88d840724",
+  "automationCommitSha": "3b8cb3c3374c6e675632329ea3392650c4ab5a35",
+  "libraryCommitSha": "0fe09b3f9e40f096ee9d6ce653d01bf1ef3bac15"
 }
