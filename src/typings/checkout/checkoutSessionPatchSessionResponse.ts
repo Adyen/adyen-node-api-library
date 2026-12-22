@@ -9,6 +9,9 @@
 
 
 export class CheckoutSessionPatchSessionResponse {
+    /**
+    * The encoded payment session data after the update. Use this value for subsequent updates and pass it to [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).
+    */
     "sessionData"?: string;
 
     static readonly discriminator: string | undefined = undefined;
