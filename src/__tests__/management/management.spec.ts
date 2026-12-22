@@ -9,7 +9,6 @@ import HttpClientException from "../../httpClient/httpClientException";
 import {unauthorizedError} from "../../__mocks__/management/unauthorized401";
 import {forbiddenError} from "../../__mocks__/management/forbidden403";
 import {invalidUserCreated422} from "../../__mocks__/management/invalidUserCreated422";
-import wire from "../../__mocks__/management/additiveModels.json";
 
 let client: Client;
 let managementService: ManagementAPI;
@@ -40,14 +39,6 @@ afterEach(() => {
 // Scope that also requires the SDK's JSON and API-key headers on every request.
 const jsonScope = (): nock.Scope => nock("https://management-test.adyen.com/v3", {
     reqheaders: { "content-type": "application/json", "x-api-key": client.config.apiKey as string }
-});
-
-const newTerminalSettings = (): management.TerminalSettings => ({
-    ...wire.terminalSettings,
-    receiptOptions: {
-        headerLine1Format: management.ReceiptOptions.HeaderLine1FormatEnum.Normal,
-        headerLine2Format: management.ReceiptOptions.HeaderLine2FormatEnum.Emphasis
-    }
 });
 
 describe("Management", (): void => {
@@ -588,13 +579,13 @@ describe("Management", (): void => {
 
         it("should send and return the new settings on PATCH /merchants/{merchantId}/terminalSettings", async (): Promise<void> => {
             scope = jsonScope();
-            scope.patch(`/merchants/${merchantId}/terminalSettings`, wire.terminalSettings)
-                .reply(200, wire.terminalSettings);
+            scope.patch(`/merchants/${merchantId}/terminalSettings`, requests.terminalSettings)
+                .reply(200, responses.terminalSettings);
 
-            const response: management.TerminalSettings = await managementService.TerminalSettingsMerchantLevelApi.updateTerminalSettings(merchantId, newTerminalSettings());
+            const response: management.TerminalSettings = await managementService.TerminalSettingsMerchantLevelApi.updateTerminalSettings(merchantId, requests.terminalSettings);
 
             expect(response).toBeTruthy();
-            expect(JSON.parse(JSON.stringify(response))).toEqual(wire.terminalSettings);
+            expect(JSON.parse(JSON.stringify(response))).toEqual(responses.terminalSettings);
             expect(scope.isDone()).toBe(true);
         });
     });
@@ -606,19 +597,19 @@ describe("Management", (): void => {
             ["terminal", "/terminals/terminalId/terminalSettings"]
         ])("should support PATCH terminal settings at %s level (%s)", async (level, path): Promise<void> => {
             scope = jsonScope();
-            scope.patch(path, wire.terminalSettings).reply(200, wire.terminalSettings);
+            scope.patch(path, requests.terminalSettings).reply(200, responses.terminalSettings);
 
             let response: management.TerminalSettings;
             if (level === "company") {
-                response = await managementService.TerminalSettingsCompanyLevelApi.updateTerminalSettings("companyId", newTerminalSettings());
+                response = await managementService.TerminalSettingsCompanyLevelApi.updateTerminalSettings("companyId", requests.terminalSettings);
             } else if (level === "store") {
-                response = await managementService.TerminalSettingsStoreLevelApi.updateTerminalSettingsByStoreId("storeId", newTerminalSettings());
+                response = await managementService.TerminalSettingsStoreLevelApi.updateTerminalSettingsByStoreId("storeId", requests.terminalSettings);
             } else {
-                response = await managementService.TerminalSettingsTerminalLevelApi.updateTerminalSettings("terminalId", newTerminalSettings());
+                response = await managementService.TerminalSettingsTerminalLevelApi.updateTerminalSettings("terminalId", requests.terminalSettings);
             }
 
             expect(response).toBeTruthy();
-            expect(JSON.parse(JSON.stringify(response))).toEqual(wire.terminalSettings);
+            expect(JSON.parse(JSON.stringify(response))).toEqual(responses.terminalSettings);
             expect(scope.isDone()).toBe(true);
         });
     });
@@ -775,25 +766,16 @@ describe("Management", (): void => {
 
     describe("CompanyUsers", (): void => {
         const companyId = "company 1";
-        const createRequest = (): management.CreateCompanyUserRequest => ({
-            username: "sdk-user", email: "sdk@example.test", name: { firstName: "SDK", lastName: "Test" },
-            accountAccess: { accountGroups: [], company: false, merchantAccounts: ["merchant-1"] }
-        });
-        const userResponse = { id: userId, username: "sdk-user", email: "sdk@example.test", roles: [],
-            timeZoneCode: "UTC", accountAccess: wire.accountAccess };
-
         it("should support POST /companies/{companyId}/users with accountAccess", async (): Promise<void> => {
             scope = jsonScope();
-            scope.post("/companies/company%201/users", {
-                username: "sdk-user", email: "sdk@example.test", name: { firstName: "SDK", lastName: "Test" },
-                accountAccess: wire.accountAccess
-            }).reply(200, userResponse);
+            scope.post("/companies/company%201/users", requests.createCompanyUserRequest)
+                .reply(200, responses.companyUser);
 
-            const response: management.CreateCompanyUserResponse = await managementService.UsersCompanyLevelApi.createNewUser(companyId, createRequest());
+            const response: management.CreateCompanyUserResponse = await managementService.UsersCompanyLevelApi.createNewUser(companyId, requests.createCompanyUserRequest);
 
             expect(response).toBeTruthy();
             expect(response.id).toBe(userId);
-            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(response.accountAccess).toEqual(responses.companyUser.accountAccess);
             expect(scope.isDone()).toBe(true);
         });
 
@@ -801,7 +783,7 @@ describe("Management", (): void => {
             scope.post("/companies/company%201/users").reply(422, invalidUserCreated422);
 
             try {
-                await managementService.UsersCompanyLevelApi.createNewUser(companyId, createRequest());
+                await managementService.UsersCompanyLevelApi.createNewUser(companyId, requests.createCompanyUserRequest);
                 fail("No exception was thrown");
             } catch (error) {
                 expect(error instanceof HttpClientException).toBeTruthy();
@@ -816,25 +798,26 @@ describe("Management", (): void => {
 
         it("should support PATCH /companies/{companyId}/users/{userId} with accountAccess", async (): Promise<void> => {
             scope = jsonScope();
-            scope.patch(`/companies/company%201/users/${userId}`, { accountAccess: wire.accountAccess }).reply(200, userResponse);
+            scope.patch(`/companies/company%201/users/${userId}`, { accountAccess: responses.companyUser.accountAccess })
+                .reply(200, responses.companyUser);
 
             const response: management.CompanyUser = await managementService.UsersCompanyLevelApi.updateUserDetails(companyId, userId, {
-                accountAccess: createRequest().accountAccess
+                accountAccess: requests.createCompanyUserRequest.accountAccess
             });
 
             expect(response).toBeTruthy();
-            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(response.accountAccess).toEqual(responses.companyUser.accountAccess);
             expect(scope.isDone()).toBe(true);
         });
 
         it("should support GET /companies/{companyId}/users/{userId} with accountAccess", async (): Promise<void> => {
             scope = jsonScope();
-            scope.get(`/companies/company%201/users/${userId}`).reply(200, userResponse);
+            scope.get(`/companies/company%201/users/${userId}`).reply(200, responses.companyUser);
 
             const response: management.CompanyUser = await managementService.UsersCompanyLevelApi.getUserDetails(companyId, userId);
 
             expect(response).toBeTruthy();
-            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(response.accountAccess).toEqual(responses.companyUser.accountAccess);
             expect(scope.isDone()).toBe(true);
         });
     });
@@ -842,24 +825,17 @@ describe("Management", (): void => {
     describe("Stores", (): void => {
         it("should support POST /merchants/{merchantId}/stores with Japanese localized information", async (): Promise<void> => {
             scope = jsonScope();
-            const localizedInformation: management.LocalizedInformation = {
-                localShopperStatement: [], localStoreName: wire.localizedInformation.localStoreName,
-                localizedAddress: wire.localizedInformation.localizedAddress.map(address => ({
-                    fields: address.fields,
-                    script: address.script === "ja-Kana" ? management.JapaneseLocalizedAddress.ScriptEnum.JaKana :
-                        management.JapaneseLocalizedAddress.ScriptEnum.JaHani
-                }))
-            };
-            const store = { address: { country: "JP" }, description: "Tokyo store", phoneNumber: "+81312345678", shopperStatement: "SDK Store" };
-            scope.post(`/merchants/${merchantId}/stores`, { ...store, localizedInformation: wire.localizedInformation })
-                .reply(200, { id: "storeId", localizedInformation: wire.localizedInformation });
+            scope.post(`/merchants/${merchantId}/stores`, {
+                ...requests.createStoreRequest,
+                localizedInformation: responses.store.localizedInformation
+            }).reply(200, responses.store);
 
-            const response: management.Store = await managementService.AccountStoreLevelApi.createStoreByMerchantId(merchantId, { ...store, localizedInformation });
+            const response: management.Store = await managementService.AccountStoreLevelApi.createStoreByMerchantId(merchantId, requests.createStoreRequest);
 
             expect(response).toBeTruthy();
-            expect(response.localizedInformation?.localStoreName).toEqual(wire.localizedInformation.localStoreName);
+            expect(response.localizedInformation?.localStoreName).toEqual(responses.store.localizedInformation.localStoreName);
             expect(response.localizedInformation?.localizedAddress?.map(address => address.fields)).toEqual(
-                wire.localizedInformation.localizedAddress.map(address => address.fields));
+                responses.store.localizedInformation.localizedAddress.map(address => address.fields));
             expect(response.localizedInformation?.localizedAddress?.[0]).toBeInstanceOf(management.JapaneseLocalizedAddress);
             expect(response.localizedInformation?.localizedAddress?.[1]).toBeInstanceOf(management.JapaneseLocalizedAddress);
             expect(scope.isDone()).toBe(true);
@@ -871,17 +847,10 @@ describe("Management", (): void => {
 
         it("should support POST /merchants/{merchantId}/splitConfigurations with DCC and card usage", async (): Promise<void> => {
             scope = jsonScope();
-            scope.post(`/merchants/${merchantId}/splitConfigurations`, wire.splitConfiguration).reply(200, wire.splitConfiguration);
+            scope.post(`/merchants/${merchantId}/splitConfigurations`, responses.splitConfiguration)
+                .reply(200, responses.splitConfiguration);
 
-            const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.createSplitConfiguration(merchantId, {
-                description: "Card usage splits",
-                rules: [{
-                    currency: "EUR", fundingSource: management.SplitConfigurationRule.FundingSourceEnum.Credit,
-                    paymentMethod: "visa", shopperInteraction: management.SplitConfigurationRule.ShopperInteractionEnum.Pos,
-                    cardUsageType: management.SplitConfigurationRule.CardUsageTypeEnum.Commercial,
-                    splitLogic: { commission: { fixedAmount: 0 }, dcc: { accountHolderPercentage: 0 } }
-                }]
-            });
+            const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.createSplitConfiguration(merchantId, requests.splitConfiguration);
 
             expect(response).toBeTruthy();
             expect(response.rules[0].cardUsageType).toBe("commercial");
@@ -892,7 +861,7 @@ describe("Management", (): void => {
         it("should support PATCH /merchants/{merchantId}/splitConfigurations/{splitConfigurationId}/rules/{ruleId} with card usage", async (): Promise<void> => {
             scope = jsonScope();
             scope.patch(`/merchants/${merchantId}/splitConfigurations/splitId/rules/ruleId`, { ...ruleConditions, cardUsageType: "consumer" })
-                .reply(200, wire.splitConfiguration);
+                .reply(200, responses.splitConfiguration);
 
             const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.updateSplitConditions(merchantId, "splitId", "ruleId", {
                 ...ruleConditions, cardUsageType: management.UpdateSplitConfigurationRuleRequest.CardUsageTypeEnum.Consumer
@@ -906,7 +875,7 @@ describe("Management", (): void => {
             scope = jsonScope();
             const splitLogic = { commission: { fixedAmount: 0 }, dcc: { accountHolderPercentage: 0 } };
             scope.patch(`/merchants/${merchantId}/splitConfigurations/splitId/rules/ruleId/splitLogic/logicId`, splitLogic)
-                .reply(200, wire.splitConfiguration);
+                .reply(200, responses.splitConfiguration);
 
             const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.updateSplitLogic(merchantId, "splitId", "ruleId", "logicId", splitLogic);
 
@@ -919,7 +888,7 @@ describe("Management", (): void => {
     describe("Terminals", (): void => {
         it("should support GET /terminals and return firmware versions", async (): Promise<void> => {
             scope = jsonScope();
-            scope.get("/terminals").query({ pageNumber: 1, pageSize: 1 }).reply(200, { data: [wire.terminal] });
+            scope.get("/terminals").query({ pageNumber: 1, pageSize: 1 }).reply(200, { data: [responses.terminal] });
 
             const response: management.ListTerminalsResponse = await managementService.TerminalsTerminalLevelApi.listTerminals(undefined, undefined, undefined, undefined, undefined, undefined, 1, 1);
 

@@ -1,5 +1,6 @@
 import { management } from "../../typings";
-import wire from "../../__mocks__/management/additiveModels.json";
+import * as requests from "../../__mocks__/management/requests";
+import * as responses from "../../__mocks__/management/responses";
 
 const { ObjectSerializer } = management;
 const json = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
@@ -8,15 +9,16 @@ describe("Management additive model serialization", () => {
     test.each(["CompanyUser", "CreateCompanyUserRequest", "CreateCompanyUserResponse", "UpdateCompanyUserRequest"])(
         "%s preserves account access wire fields", type => {
             const input = { accountAccess: { accountGroups: [], company: false, merchantAccounts: ["merchant-1"] } };
-            expect(json(ObjectSerializer.serialize(input, type))).toEqual({ accountAccess: wire.accountAccess });
-            expect(json(ObjectSerializer.deserialize({ accountAccess: wire.accountAccess }, type))).toEqual(input);
+            expect(json(ObjectSerializer.serialize(input, type))).toEqual({ accountAccess: responses.companyUser.accountAccess });
+            expect(json(ObjectSerializer.deserialize({ accountAccess: responses.companyUser.accountAccess }, type))).toEqual(input);
             expect(json(ObjectSerializer.serialize({ accountAccess: undefined }, type))).toEqual({});
         }
     );
 
     test("maps nested settings to independently specified API JSON", () => {
         const input: management.TerminalSettings = {
-            hardware: { accessibility: { showAccessibilityButton: false, supportAccessibility: true },
+            ...responses.terminalSettings,
+            hardware: { displayMaximumBackLight: 75, accessibility: { showAccessibilityButton: false, supportAccessibility: true },
                 maintenanceInterval: 180, volume: { contactless: 25, error: null, normal: 80 } },
             connectivity: { sim2Apn: "" }, passcodes: { screenLockEnabled: false },
             payment: { preferredAlternativePaymentMethod: "twint_pos" },
@@ -26,13 +28,13 @@ describe("Management additive model serialization", () => {
             showCalculatedPercentageTippingAmount: false, skipTipConfirmationOnTerminal: true,
             surcharge: { disclosureOnPresentCard: false }
         };
-        expect(json(ObjectSerializer.serialize(input, "TerminalSettings"))).toEqual(wire.terminalSettings);
-        expect(json(ObjectSerializer.deserialize(wire.terminalSettings, "TerminalSettings"))).toEqual(input);
+        expect(json(ObjectSerializer.serialize(input, "TerminalSettings"))).toEqual(responses.terminalSettings);
+        expect(json(ObjectSerializer.deserialize(responses.terminalSettings, "TerminalSettings"))).toEqual(input);
     });
 
     test("preserves explicitly nullable settings and omits undefined fields in final JSON", () => {
-        expect(json(ObjectSerializer.serialize(wire.nullableSettings, "TerminalSettings"))).toEqual(wire.nullableSettings);
-        expect(json(ObjectSerializer.deserialize(wire.nullableSettings, "TerminalSettings"))).toEqual(wire.nullableSettings);
+        expect(json(ObjectSerializer.serialize(requests.nullableTerminalSettings, "TerminalSettings"))).toEqual(requests.nullableTerminalSettings);
+        expect(json(ObjectSerializer.deserialize(requests.nullableTerminalSettings, "TerminalSettings"))).toEqual(requests.nullableTerminalSettings);
         const omitted: management.TerminalSettings = {
             hardware: { accessibility: { showAccessibilityButton: undefined }, volume: { normal: undefined } },
             connectivity: { sim2Apn: undefined }, passcodes: { screenLockEnabled: undefined },
@@ -46,7 +48,7 @@ describe("Management additive model serialization", () => {
     });
 
     test.each(["ja-Kana", "ja-Hani"])("constructs Japanese addresses for script %s", script => {
-        const raw = wire.localizedInformation.localizedAddress.find(address => address.script === script)!;
+        const raw = responses.store.localizedInformation.localizedAddress.find(address => address.script === script)!;
         const input: management.JapaneseLocalizedAddress = {
             fields: raw.fields,
             script: script === "ja-Kana" ? management.JapaneseLocalizedAddress.ScriptEnum.JaKana :
@@ -59,9 +61,10 @@ describe("Management additive model serialization", () => {
     });
 
     test("preserves localized names, address fields and empty arrays", () => {
-        expect(json(ObjectSerializer.serialize(wire.localizedInformation, "LocalizedInformation"))).toEqual(wire.localizedInformation);
-        const result = ObjectSerializer.deserialize(wire.localizedInformation, "LocalizedInformation");
-        expect(json(result)).toEqual(wire.localizedInformation);
+        const localizedInformation = responses.store.localizedInformation;
+        expect(json(ObjectSerializer.serialize(requests.createStoreRequest.localizedInformation, "LocalizedInformation"))).toEqual(localizedInformation);
+        const result = ObjectSerializer.deserialize(localizedInformation, "LocalizedInformation");
+        expect(json(result)).toEqual(localizedInformation);
         expect(result.localizedAddress[0]).toBeInstanceOf(management.JapaneseLocalizedAddress);
         expect(result.localizedAddress[1]).toBeInstanceOf(management.JapaneseLocalizedAddress);
         const empty: management.LocalizedInformation = { localShopperStatement: [], localStoreName: [], localizedAddress: [] };
@@ -79,15 +82,15 @@ describe("Management additive model serialization", () => {
 
     test.each(["SplitConfigurationLogic", "UpdateSplitConfigurationLogicRequest"])("%s maps DCC percentage without losing zero", type => {
         const expected = { commission: { fixedAmount: 0 }, dcc: { accountHolderPercentage: 0 } };
-        expect(json(ObjectSerializer.serialize(expected, type))).toEqual(wire.splitConfiguration.rules[0].splitLogic);
+        expect(json(ObjectSerializer.serialize(expected, type))).toEqual(responses.splitConfiguration.rules[0].splitLogic);
         expect(json(ObjectSerializer.deserialize(expected, type))).toEqual(expected);
         expect(json(ObjectSerializer.serialize({ commission: {} }, type))).toEqual({ commission: {} });
     });
 
     test("retains both firmware fields and their exact wire keys", () => {
         const input: management.Terminal = { id: "NYC1-123", applicationFirmwareVersion: "1.2.3", bluetoothFirmwareVersion: "4.5.6" };
-        expect(json(ObjectSerializer.serialize(input, "Terminal"))).toEqual(wire.terminal);
-        expect(json(ObjectSerializer.deserialize(wire.terminal, "Terminal"))).toEqual(input);
+        expect(json(ObjectSerializer.serialize(input, "Terminal"))).toEqual(responses.terminal);
+        expect(json(ObjectSerializer.deserialize(responses.terminal, "Terminal"))).toEqual(input);
     });
 });
 

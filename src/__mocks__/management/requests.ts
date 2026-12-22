@@ -1,3 +1,5 @@
+import { management } from "../../typings";
+
 export const createMerchantRequest = {
     "companyId": "YOUR_COMPANY_ACCOUNT",
     "legalEntityId": "YOUR_LEGAL_ENTITY_ID",
@@ -96,6 +98,41 @@ export const logo = {
 };
 
 export const terminalSettings = {
+    "hardware": {
+        "accessibility": {
+            "showAccessibilityButton": false,
+            "supportAccessibility": true
+        },
+        "maintenanceInterval": 180,
+        "volume": {
+            "contactless": 25,
+            "error": null,
+            "normal": 80
+        }
+    },
+    "connectivity": {
+        "sim2Apn": ""
+    },
+    "passcodes": {
+        "screenLockEnabled": false
+    },
+    "payment": {
+        "preferredAlternativePaymentMethod": "twint_pos"
+    },
+    "receiptOptions": {
+        "headerLine1Format": management.ReceiptOptions.HeaderLine1FormatEnum.Normal,
+        "headerLine2Format": management.ReceiptOptions.HeaderLine2FormatEnum.Emphasis
+    },
+    "standalone": {
+        "merchantReference": "",
+        "showMerchantReference": false,
+        "showStandalonePaymentButton": true
+    },
+    "showCalculatedPercentageTippingAmount": false,
+    "skipTipConfirmationOnTerminal": true,
+    "surcharge": {
+        "disclosureOnPresentCard": false
+    },
     "wifiProfiles": {
         "profiles": [
             {
@@ -139,6 +176,107 @@ export const terminalSettings = {
             "timeout": 5
         }
     }
+};
+
+export const nullableTerminalSettings = {
+    "hardware": {
+        "accessibility": {
+            "showAccessibilityButton": null,
+            "supportAccessibility": null
+        },
+        "volume": {
+            "contactless": null,
+            "error": null,
+            "normal": null
+        }
+    },
+    "connectivity": {
+        "sim2Apn": null
+    },
+    "passcodes": {
+        "screenLockEnabled": null
+    },
+    "receiptOptions": {
+        "headerLine1Format": null,
+        "headerLine2Format": null
+    },
+    "standalone": {
+        "showMerchantReference": null
+    },
+    "showCalculatedPercentageTippingAmount": null,
+    "skipTipConfirmationOnTerminal": null
+};
+
+export const createCompanyUserRequest = {
+    "username": "sdk-user",
+    "email": "sdk@example.test",
+    "name": {
+        "firstName": "SDK",
+        "lastName": "Test"
+    },
+    "accountAccess": {
+        "accountGroups": [],
+        "company": false,
+        "merchantAccounts": ["merchant-1"]
+    }
+};
+
+export const createStoreRequest = {
+    "address": {
+        "country": "JP"
+    },
+    "description": "Tokyo store",
+    "phoneNumber": "+81312345678",
+    "shopperStatement": "SDK Store",
+    "localizedInformation": {
+        "localShopperStatement": [],
+        "localStoreName": [
+            { "script": "ja-Kana", "value": "ﾄｳｷｮｳ" },
+            { "script": "ja-Hani", "value": "東京" }
+        ],
+        "localizedAddress": [
+            {
+                "script": management.JapaneseLocalizedAddress.ScriptEnum.JaKana,
+                "fields": {
+                    "building": "",
+                    "city": "ﾄｳｷｮｳ",
+                    "district": "ﾁﾖﾀﾞ",
+                    "line1": "1-1",
+                    "postalCode": "1000001",
+                    "prefecture": "ﾄｳｷｮｳ"
+                }
+            },
+            {
+                "script": management.JapaneseLocalizedAddress.ScriptEnum.JaHani,
+                "fields": {
+                    "city": "東京",
+                    "line1": "1-1",
+                    "prefecture": "東京"
+                }
+            }
+        ]
+    }
+};
+
+export const splitConfiguration = {
+    "description": "Card usage splits",
+    "rules": [
+        {
+            "cardUsageType": management.SplitConfigurationRule.CardUsageTypeEnum.Commercial,
+            "currency": "EUR",
+            "fundingSource": management.SplitConfigurationRule.FundingSourceEnum.Credit,
+            "paymentMethod": "visa",
+            "shopperInteraction": management.SplitConfigurationRule.ShopperInteractionEnum.Pos,
+            "splitLogic": {
+                "commission": {
+                    "fixedAmount": 0
+                },
+                "dcc": {
+                    "accountHolderPercentage": 0
+                }
+            }
+        }
+    ]
 };
 
 export const createMerchantUserRequest = {
