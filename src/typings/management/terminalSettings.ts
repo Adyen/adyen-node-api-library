@@ -36,34 +36,117 @@ import { WifiProfiles } from "./wifiProfiles";
 
 
 export class TerminalSettings {
+    /**
+    * Settings to define the header of the shopper receipt.
+    */
     "cardholderReceipt"?: CardholderReceipt | null;
+    /**
+    * Settings for terminal connectivity features.
+    */
     "connectivity"?: Connectivity | null;
+    /**
+    * Settings for Dynamic Currency Conversion (DCC).
+    */
     "dcc"?: Dcc | null;
     /**
     * Settings for tipping with or without predefined options to choose from. The maximum number of predefined options is four, or three plus the option to enter a custom tip.
     */
     "gratuities"?: Array<Gratuity> | null;
+    /**
+    * Settings for terminal hardware features.
+    */
     "hardware"?: Hardware | null;
+    /**
+    * Settings for the home screen.
+    */
     "homeScreen"?: HomeScreenSettings | null;
+    /**
+    * Settings for kiosk mode.
+    */
     "kioskMode"?: KioskModeSettings | null;
+    /**
+    * Settings for localization.
+    */
     "localization"?: Localization | null;
+    /**
+    * Settings for Mail Order/Telephone Order transactions.
+    */
     "moto"?: Moto | null;
+    /**
+    * Settings for a Terminal API integration.
+    */
     "nexo"?: Nexo | null;
+    /**
+    * Settings for EMV [offline payment](https://docs.adyen.com/point-of-sale/offline-payments) features.
+    */
     "offlineProcessing"?: OfflineProcessing | null;
+    /**
+    * Settings for an Oracle Payment Interface (OPI) integration.
+    */
     "opi"?: Opi | null;
+    /**
+    * Settings for [passcodes](https://docs.adyen.com/point-of-sale/managing-terminals/menu-access?tab=manage_passcodes_with_an_api_call_2#manage-passcodes) features.
+    */
     "passcodes"?: Passcodes | null;
+    /**
+    * Settings for [Pay-at-table](https://docs.adyen.com/point-of-sale/pay-at-x) features.
+    */
     "payAtTable"?: PayAtTable | null;
+    /**
+    * Settings for payment features.
+    */
     "payment"?: Payment | null;
+    /**
+    * Generic receipt settings.
+    */
     "receiptOptions"?: ReceiptOptions | null;
+    /**
+    * Transaction outcomes that you want the terminal to print a merchant receipt or a shopper receipt for.
+    */
     "receiptPrinting"?: ReceiptPrinting | null;
+    /**
+    * Settings for refunds.
+    */
     "refunds"?: Refunds | null;
+    /**
+    * Show the tipping amount calculated from the percentage next to each tipping percentage option on the terminal screen, for example `10 % | 10 EUR` for a 100 EUR payment.
+    */
+    "showCalculatedPercentageTippingAmount"?: boolean | null;
+    /**
+    * Settings to skip signature, sign on display, or sign on receipt.
+    */
     "signature"?: Signature | null;
+    /**
+    * Skip the tip confirmation step of the Adyen payment app on the terminal. Set to **true** only if your own app that handles tipping is installed on the same terminal. If your app is not installed on the terminal, set to **false**.
+    */
+    "skipTipConfirmationOnTerminal"?: boolean | null;
+    /**
+    * Settings for [standalone](https://docs.adyen.com/point-of-sale/standalone/standalone-build/set-up-standalone#set-up-standalone-using-an-api-call) features.
+    */
     "standalone"?: Standalone | null;
+    /**
+    * Settings for store-and-forward offline payments. The `maxAmount`, `maxPayments`, and `supportedCardTypes` parameters must be configured, either in the request or inherited from a higher level in your account structure.
+    */
     "storeAndForward"?: StoreAndForward | null;
+    /**
+    * Settings for payment [surcharge](https://docs.adyen.com/point-of-sale/surcharge) features.
+    */
     "surcharge"?: Surcharge | null;
+    /**
+    * Settings for Tap to Pay.
+    */
     "tapToPay"?: TapToPay | null;
+    /**
+    * Settings to define the behaviour of the payment terminal.
+    */
     "terminalInstructions"?: TerminalInstructions | null;
+    /**
+    * Settings for device [time-outs](https://docs.adyen.com/point-of-sale/pos-timeouts#device-time-out).
+    */
     "timeouts"?: Timeouts | null;
+    /**
+    * Remote Wi-Fi profiles for WPA and WPA2 PSK and EAP Wi-Fi networks.
+    */
     "wifiProfiles"?: WifiProfiles | null;
 
     static readonly discriminator: string | undefined = undefined;
@@ -180,9 +263,21 @@ export class TerminalSettings {
             "format": ""
         },
         {
+            "name": "showCalculatedPercentageTippingAmount",
+            "baseName": "showCalculatedPercentageTippingAmount",
+            "type": "boolean | null",
+            "format": ""
+        },
+        {
             "name": "signature",
             "baseName": "signature",
             "type": "Signature | null",
+            "format": ""
+        },
+        {
+            "name": "skipTipConfirmationOnTerminal",
+            "baseName": "skipTipConfirmationOnTerminal",
+            "type": "boolean | null",
             "format": ""
         },
         {

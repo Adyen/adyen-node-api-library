@@ -18,7 +18,11 @@ export class Passcodes {
     */
     "refundPin"?: string;
     /**
-    * The passcode to unlock the terminal screen after a timeout.
+    * Indicates if a passcode is needed to unlock the terminal after a period of inactivity:  * If **true** and a `screenLockPin` is set, the passcode must be entered. * No passcode is needed if **false**, or if **true** and no `screenLockPin` is set.
+    */
+    "screenLockEnabled"?: boolean | null;
+    /**
+    * The passcode to unlock the terminal screen after a period of inactivity.
     */
     "screenLockPin"?: string;
     /**
@@ -41,6 +45,12 @@ export class Passcodes {
             "name": "refundPin",
             "baseName": "refundPin",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "screenLockEnabled",
+            "baseName": "screenLockEnabled",
+            "type": "boolean | null",
             "format": ""
         },
         {
