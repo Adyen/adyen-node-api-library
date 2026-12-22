@@ -1,14 +1,14 @@
 import nock from "nock";
-import Client from "../client";
-import { createClient } from "../__mocks__/base";
-import { ManagementAPI } from "../services";
-import { management } from "../typings";
-import * as requests from "../__mocks__/management/requests";
-import * as responses from "../__mocks__/management/responses";
-import HttpClientException from "../httpClient/httpClientException";
-import {unauthorizedError} from "../__mocks__/management/unauthorized401";
-import {forbiddenError} from "../__mocks__/management/forbidden403";
-import {invalidUserCreated422} from "../__mocks__/management/invalidUserCreated422";
+import Client from "../../client";
+import { createClient } from "../../__mocks__/base";
+import { ManagementAPI } from "../../services";
+import { management } from "../../typings";
+import * as requests from "../../__mocks__/management/requests";
+import * as responses from "../../__mocks__/management/responses";
+import HttpClientException from "../../httpClient/httpClientException";
+import {unauthorizedError} from "../../__mocks__/management/unauthorized401";
+import {forbiddenError} from "../../__mocks__/management/forbidden403";
+import {invalidUserCreated422} from "../../__mocks__/management/invalidUserCreated422";
 
 let client: Client;
 let managementService: ManagementAPI;

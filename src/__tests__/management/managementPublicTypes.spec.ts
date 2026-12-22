@@ -1,4 +1,4 @@
-import { Types } from "../index";
+import { Types } from "../../index";
 
 const management = Types.management;
 

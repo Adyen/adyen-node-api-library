@@ -1,5 +1,5 @@
-import { management } from "../typings";
-import wire from "../__mocks__/management/additiveModels.json";
+import { management } from "../../typings";
+import wire from "../../__mocks__/management/additiveModels.json";
 
 const { ObjectSerializer } = management;
 const json = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
