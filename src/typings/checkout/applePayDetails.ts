@@ -37,6 +37,10 @@ export class ApplePayDetails {
     */
     "storedPaymentMethodId"?: string;
     /**
+    * The type of flow to initiate. Set to **express** for the Apple Pay express checkout flow.
+    */
+    "subtype"?: ApplePayDetails.SubtypeEnum;
+    /**
     * **applepay**
     */
     "type"?: ApplePayDetails.TypeEnum;
@@ -83,6 +87,12 @@ export class ApplePayDetails {
             "format": ""
         },
         {
+            "name": "subtype",
+            "baseName": "subtype",
+            "type": "ApplePayDetails.SubtypeEnum",
+            "format": ""
+        },
+        {
             "name": "type",
             "baseName": "type",
             "type": "ApplePayDetails.TypeEnum",
@@ -102,6 +112,10 @@ export namespace ApplePayDetails {
         Credit = 'credit',
         Debit = 'debit',
         Prepaid = 'prepaid'
+    }
+    export enum SubtypeEnum {
+        Express = 'express',
+        Sdk = 'sdk'
     }
     export enum TypeEnum {
         Applepay = 'applepay'

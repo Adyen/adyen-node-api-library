@@ -21,7 +21,7 @@ export class Lodging {
     */
     "checkOutDate"?: string;
     /**
-    * The toll-free phone number for the lodging customer service. * Format: Alphanumeric * For US and CA numbers must be 10 characters in length * Must not start with a space * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.customerServiceTollFreeNumber`
+    * The toll-free phone number for the lodging customer service. * Format: Alphanumeric * Max length: 17 characters * For US and CA numbers must be 10 characters in length * Must not start or end with a space, or be all spaces * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.customerServiceTollFreeNumber`
     */
     "customerServicePhoneNumber"?: string;
     /**
@@ -30,7 +30,7 @@ export class Lodging {
     "fireSafetyCompliance"?: boolean;
     "folio"?: Folio | null;
     /**
-    * Any charges for food and beverages associated with the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.foodBeverageCharges`
+    * Any charges for food and beverages associated with the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.foodBeverageCharges`
     */
     "foodBeverageCharges"?: number;
     /**
@@ -42,27 +42,27 @@ export class Lodging {
     */
     "noShow"?: boolean;
     /**
-    * The prepaid expenses for the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.prepaidExpenses`
+    * The prepaid expenses for the booking, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.prepaidExpenses`
     */
     "prepaidExpenses"?: number;
     /**
-    * The lodging property location\'s phone number. * Format: Alphanumeric * Min length: 10 characters * For US and CA numbers must be 10 characters in length * Must not start with a space * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.propertyPhoneNumber`
+    * The lodging property location\'s phone number. * Format: Alphanumeric * Min length: 10 characters * Max length: 17 characters * For US and CA numbers must be 10 characters in length * Must not start or end with a space, or be all spaces * Must not contain any special characters such as + or - * Must not be all zeros. * **additionalData key:** `lodging.propertyPhoneNumber`
     */
     "propertyPhoneNumber"?: string;
     /**
-    * The name of the person renting the room. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `lodging.renterName`
+    * The name of the person renting the room. * Format: ASCII * Min length: 1 character * Max length: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `lodging.renterName`
     */
     "renterName"?: string;
     /**
-    * The list of rooms booked.
+    * The list of rooms booked. * Maximum number of rooms: 100
     */
     "rooms"?: Array<Room>;
     /**
-    * The total room tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.totalRoomTax`
+    * The total room tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.totalRoomTax`
     */
     "totalRoomTax"?: number;
     /**
-    * The total tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * **additionalData key:** `lodging.totalTax`
+    * The total tax amount, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Must not be negative. * **additionalData key:** `lodging.totalTax`
     */
     "totalTax"?: number;
 
