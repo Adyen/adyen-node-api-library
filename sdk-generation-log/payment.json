@@ -1,8 +1,8 @@
 {
   "service": "payment",
   "project": "node",
-  "generatedAt": "2026-08-27T12:21:20Z",
-  "openapiCommitSha": "2d9a60ee236f2930d9629100900995b99fffd590",
-  "automationCommitSha": "2f180b958babc6bbd6f0b6b73d7e4c6feefe256e",
-  "libraryCommitSha": "2ec9f87e54e78a88b251f6761fa0a7200f91bfcd"
+  "generatedAt": "2026-12-22T12:51:44Z",
+  "openapiCommitSha": "965853cf45cf708edab9147fd3b94d12ee73c88f",
+  "automationCommitSha": "3b8cb3c3374c6e675632329ea3392650c4ab5a35",
+  "libraryCommitSha": "64ea9d606f59826418b406e92660ebf1ae91b1ce"
 }
