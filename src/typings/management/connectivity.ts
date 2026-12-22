@@ -12,6 +12,10 @@ import { EventUrl } from "./eventUrl";
 
 export class Connectivity {
     /**
+    * The Access Point Name (APN) that the terminal uses to connect to the mobile network through the SIM card in its second SIM slot. Use this setting when configuring a third-party SIM card. For more information, see [activating a third-party SIM card](https://docs.adyen.com/point-of-sale/design-your-integration/network-and-connectivity/cellular-failover#activating-a-third-party-sim-card).
+    */
+    "sim2Apn"?: string | null;
+    /**
     * Indicates the status of the SIM card in the payment terminal. Can be updated and received only at terminal level, and only for models that support cellular connectivity.  Possible values: * **ACTIVATED**: the SIM card is activated. Cellular connectivity may still need to be enabled on the terminal itself, in the **Network** settings. * **INVENTORY**: the SIM card is not activated. The terminal can\'t use cellular connectivity.
     */
     "simcardStatus"?: Connectivity.SimcardStatusEnum;
@@ -22,6 +26,12 @@ export class Connectivity {
     static readonly mapping: {[index: string]: string} | undefined = undefined;
 
     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
+        {
+            "name": "sim2Apn",
+            "baseName": "sim2Apn",
+            "type": "string | null",
+            "format": ""
+        },
         {
             "name": "simcardStatus",
             "baseName": "simcardStatus",

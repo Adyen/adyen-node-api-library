@@ -3,6 +3,8 @@ export * from "./models";
 import { AccelInfo } from "./accelInfo";
 import { AccelResponseInfo } from "./accelResponseInfo";
 import { AccelUpdateInfo } from "./accelUpdateInfo";
+import { Accessibility } from "./accessibility";
+import { AccountAccess } from "./accountAccess";
 import { AdditionalCommission } from "./additionalCommission";
 import { AdditionalSettings } from "./additionalSettings";
 import { AdditionalSettingsResponse } from "./additionalSettingsResponse";
@@ -96,6 +98,8 @@ import { InteracCardResponseInfo } from "./interacCardResponseInfo";
 import { InvalidField } from "./invalidField";
 import { JCBInfo } from "./jCBInfo";
 import { JCBResponseInfo } from "./jCBResponseInfo";
+import { JapaneseLocalizedAddress } from "./japaneseLocalizedAddress";
+import { JapaneseLocalizedAddressFields } from "./japaneseLocalizedAddressFields";
 import { Key } from "./key";
 import { KioskModeSettings } from "./kioskModeSettings";
 import { KlarnaInfo } from "./klarnaInfo";
@@ -113,8 +117,10 @@ import { ListStoresResponse } from "./listStoresResponse";
 import { ListTerminalsResponse } from "./listTerminalsResponse";
 import { ListWebhooksResponse } from "./listWebhooksResponse";
 import { LocalShopperStatement } from "./localShopperStatement";
+import { LocalStoreName } from "./localStoreName";
 import { Localization } from "./localization";
 import { LocalizedInformation } from "./localizedInformation";
+import { LocalizedInformationLocalizedAddressInnerClass } from "./localizedInformationLocalizedAddressInner";
 import { Logo } from "./logo";
 import { MCResponseInfo } from "./mCResponseInfo";
 import { MaestroResponseInfo } from "./maestroResponseInfo";
@@ -187,6 +193,7 @@ import { SplitConfiguration } from "./splitConfiguration";
 import { SplitConfigurationList } from "./splitConfigurationList";
 import { SplitConfigurationLogic } from "./splitConfigurationLogic";
 import { SplitConfigurationRule } from "./splitConfigurationRule";
+import { SplitDcc } from "./splitDcc";
 import { Standalone } from "./standalone";
 import { StarInfo } from "./starInfo";
 import { StarResponseInfo } from "./starResponseInfo";
@@ -260,6 +267,7 @@ import { ValuelinkResponseInfo } from "./valuelinkResponseInfo";
 import { VippsInfo } from "./vippsInfo";
 import { VippsResponseInfo } from "./vippsResponseInfo";
 import { VisaResponseInfo } from "./visaResponseInfo";
+import { Volume } from "./volume";
 import { WeChatPayInfo } from "./weChatPayInfo";
 import { WeChatPayPosInfo } from "./weChatPayPosInfo";
 import { WeChatPayPosResponseInfo } from "./weChatPayPosResponseInfo";
@@ -299,8 +307,10 @@ let enumsMap: Set<string> = new Set<string>([
     "InstallAndroidAppDetails.TypeEnum",
     "InstallAndroidCertificateDetails.TypeEnum",
     "JCBInfo.ServiceLevelEnum",
+    "JapaneseLocalizedAddress.ScriptEnum",
     "KlarnaInfo.RegionEnum",
     "KlarnaResponseInfo.RegionEnum",
+    "LocalizedInformationLocalizedAddressInner.ScriptEnum",
     "Notification.CategoryEnum",
     "NyceInfo.ProcessingTypeEnum",
     "NyceResponseInfo.ProcessingTypeEnum",
@@ -314,6 +324,8 @@ let enumsMap: Set<string> = new Set<string>([
     "PayoutSettings.VerificationStatusEnum",
     "PulseInfo.ProcessingTypeEnum",
     "PulseResponseInfo.ProcessingTypeEnum",
+    "ReceiptOptions.HeaderLine1FormatEnum",
+    "ReceiptOptions.HeaderLine2FormatEnum",
     "ReleaseUpdateDetails.TypeEnum",
     "ScheduleTerminalActionsRequestActionDetails.TypeEnum",
     "SplitConfigurationLogic.AcquiringFeesEnum",
@@ -331,6 +343,7 @@ let enumsMap: Set<string> = new Set<string>([
     "SplitConfigurationLogic.SurchargeEnum",
     "SplitConfigurationLogic.TipEnum",
     "SplitConfigurationRule.CardRegionEnum",
+    "SplitConfigurationRule.CardUsageTypeEnum",
     "SplitConfigurationRule.FundingSourceEnum",
     "SplitConfigurationRule.ShopperInteractionEnum",
     "StarInfo.ProcessingTypeEnum",
@@ -363,6 +376,7 @@ let enumsMap: Set<string> = new Set<string>([
     "UpdateSplitConfigurationLogicRequest.SchemeFeeEnum",
     "UpdateSplitConfigurationLogicRequest.SurchargeEnum",
     "UpdateSplitConfigurationLogicRequest.TipEnum",
+    "UpdateSplitConfigurationRuleRequest.CardUsageTypeEnum",
     "UpdateStoreRequest.StatusEnum",
     "ValuelinkInfo.PinSupportEnum",
     "ValuelinkResponseInfo.PinSupportEnum",
@@ -376,6 +390,8 @@ let typeMap: {[index: string]: any} = {
     "AccelInfo": AccelInfo,
     "AccelResponseInfo": AccelResponseInfo,
     "AccelUpdateInfo": AccelUpdateInfo,
+    "Accessibility": Accessibility,
+    "AccountAccess": AccountAccess,
     "AdditionalCommission": AdditionalCommission,
     "AdditionalSettings": AdditionalSettings,
     "AdditionalSettingsResponse": AdditionalSettingsResponse,
@@ -469,6 +485,8 @@ let typeMap: {[index: string]: any} = {
     "InvalidField": InvalidField,
     "JCBInfo": JCBInfo,
     "JCBResponseInfo": JCBResponseInfo,
+    "JapaneseLocalizedAddress": JapaneseLocalizedAddress,
+    "JapaneseLocalizedAddressFields": JapaneseLocalizedAddressFields,
     "Key": Key,
     "KioskModeSettings": KioskModeSettings,
     "KlarnaInfo": KlarnaInfo,
@@ -486,8 +504,10 @@ let typeMap: {[index: string]: any} = {
     "ListTerminalsResponse": ListTerminalsResponse,
     "ListWebhooksResponse": ListWebhooksResponse,
     "LocalShopperStatement": LocalShopperStatement,
+    "LocalStoreName": LocalStoreName,
     "Localization": Localization,
     "LocalizedInformation": LocalizedInformation,
+    "LocalizedInformationLocalizedAddressInner": LocalizedInformationLocalizedAddressInnerClass,
     "Logo": Logo,
     "MCResponseInfo": MCResponseInfo,
     "MaestroResponseInfo": MaestroResponseInfo,
@@ -560,6 +580,7 @@ let typeMap: {[index: string]: any} = {
     "SplitConfigurationList": SplitConfigurationList,
     "SplitConfigurationLogic": SplitConfigurationLogic,
     "SplitConfigurationRule": SplitConfigurationRule,
+    "SplitDcc": SplitDcc,
     "Standalone": Standalone,
     "StarInfo": StarInfo,
     "StarResponseInfo": StarResponseInfo,
@@ -633,6 +654,7 @@ let typeMap: {[index: string]: any} = {
     "VippsInfo": VippsInfo,
     "VippsResponseInfo": VippsResponseInfo,
     "VisaResponseInfo": VisaResponseInfo,
+    "Volume": Volume,
     "WeChatPayInfo": WeChatPayInfo,
     "WeChatPayPosInfo": WeChatPayPosInfo,
     "WeChatPayPosResponseInfo": WeChatPayPosResponseInfo,

@@ -17,6 +17,10 @@ export class Payment {
     * Hides the minor units for the listed [ISO currency codes](https://en.wikipedia.org/wiki/ISO_4217).
     */
     "hideMinorUnitsInCurrencies"?: Array<string>;
+    /**
+    * The alternative payment method (such as a QR code wallet) to show as a button on the terminal\'s payment screen. This lets customers choose that payment method directly, while they can still select a different one from a list. Specify the [payment method variant](https://docs.adyen.com/development-resources/paymentmethodvariant#management-api) as the value. For example, for TWINT specify **twint_pos**. If no value is set, the payment screen shows a button that lets customers view a list from which they can choose an alternative payment method.
+    */
+    "preferredAlternativePaymentMethod"?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -33,6 +37,12 @@ export class Payment {
             "name": "hideMinorUnitsInCurrencies",
             "baseName": "hideMinorUnitsInCurrencies",
             "type": "Array<string>",
+            "format": ""
+        },
+        {
+            "name": "preferredAlternativePaymentMethod",
+            "baseName": "preferredAlternativePaymentMethod",
+            "type": "string",
             "format": ""
         }    ];
 

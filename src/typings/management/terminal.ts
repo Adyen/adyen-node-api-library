@@ -13,7 +13,15 @@ import { TerminalConnectivity } from "./terminalConnectivity";
 
 
 export class Terminal {
+    /**
+    * The application firmware version currently in use on the card reader. Only returned for NYC1 card readers.
+    */
+    "applicationFirmwareVersion"?: string;
     "assignment"?: TerminalAssignment | null;
+    /**
+    * The Bluetooth firmware version currently in use on the card reader. Only returned for NYC1 card readers.
+    */
+    "bluetoothFirmwareVersion"?: string;
     /**
     * The [regional base URL](https://docs.adyen.com/api-explorer/terminal-api/1/overview#endpoints-for-cloud-communications) to use for sending Terminal API requests when using cloud communications.
     */
@@ -24,7 +32,7 @@ export class Terminal {
     */
     "countryCode"?: string;
     /**
-    * The software release currently in use on the terminal.
+    * The software release currently in use on the terminal. For NYC1 card readers, this is the vendor-reported card reader firmware version instead of an Adyen software release.
     */
     "firmwareVersion"?: string;
     /**
@@ -62,9 +70,21 @@ export class Terminal {
 
     static readonly attributeTypeMap: Array<{name: string, baseName: string, type: string, format: string}> = [
         {
+            "name": "applicationFirmwareVersion",
+            "baseName": "applicationFirmwareVersion",
+            "type": "string",
+            "format": ""
+        },
+        {
             "name": "assignment",
             "baseName": "assignment",
             "type": "TerminalAssignment | null",
+            "format": ""
+        },
+        {
+            "name": "bluetoothFirmwareVersion",
+            "baseName": "bluetoothFirmwareVersion",
+            "type": "string",
             "format": ""
         },
         {
