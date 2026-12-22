@@ -1280,7 +1280,10 @@ export const terminalSettings = {
         "payAtTableStoreNumber": "1",
         "payAtTableURL": "https:/your-pay-at-table-endpoint.com"
     },
-    "receiptOptions": {},
+    "receiptOptions": {
+        "headerLine1Format": "normal",
+        "headerLine2Format": "emphasis"
+    },
     "receiptPrinting": {
         "shopperApproved": true,
         "shopperRefused": true,
@@ -1341,8 +1344,109 @@ export const terminalSettings = {
         "fromActiveToSleep": 30
     },
     "hardware": {
-        "displayMaximumBackLight": 75
+        "displayMaximumBackLight": 75,
+        "accessibility": {
+            "showAccessibilityButton": false,
+            "supportAccessibility": true
+        },
+        "maintenanceInterval": 180,
+        "volume": {
+            "contactless": 25,
+            "error": null,
+            "normal": 80
+        }
+    },
+    "connectivity": {
+        "sim2Apn": ""
+    },
+    "passcodes": {
+        "screenLockEnabled": false
+    },
+    "payment": {
+        "preferredAlternativePaymentMethod": "twint_pos"
+    },
+    "standalone": {
+        "merchantReference": "",
+        "showMerchantReference": false,
+        "showStandalonePaymentButton": true
+    },
+    "showCalculatedPercentageTippingAmount": false,
+    "skipTipConfirmationOnTerminal": true,
+    "surcharge": {
+        "disclosureOnPresentCard": false
     }
+};
+
+export const companyUser = {
+    "id": "userId",
+    "username": "sdk-user",
+    "email": "sdk@example.test",
+    "roles": [],
+    "timeZoneCode": "UTC",
+    "accountAccess": {
+        "accountGroups": [],
+        "company": false,
+        "merchantAccounts": ["merchant-1"]
+    }
+};
+
+export const store = {
+    "id": "storeId",
+    "localizedInformation": {
+        "localShopperStatement": [],
+        "localStoreName": [
+            { "script": "ja-Kana", "value": "ﾄｳｷｮｳ" },
+            { "script": "ja-Hani", "value": "東京" }
+        ],
+        "localizedAddress": [
+            {
+                "script": "ja-Kana",
+                "fields": {
+                    "building": "",
+                    "city": "ﾄｳｷｮｳ",
+                    "district": "ﾁﾖﾀﾞ",
+                    "line1": "1-1",
+                    "postalCode": "1000001",
+                    "prefecture": "ﾄｳｷｮｳ"
+                }
+            },
+            {
+                "script": "ja-Hani",
+                "fields": {
+                    "city": "東京",
+                    "line1": "1-1",
+                    "prefecture": "東京"
+                }
+            }
+        ]
+    }
+};
+
+export const splitConfiguration = {
+    "description": "Card usage splits",
+    "rules": [
+        {
+            "cardUsageType": "commercial",
+            "currency": "EUR",
+            "fundingSource": "credit",
+            "paymentMethod": "visa",
+            "shopperInteraction": "POS",
+            "splitLogic": {
+                "commission": {
+                    "fixedAmount": 0
+                },
+                "dcc": {
+                    "accountHolderPercentage": 0
+                }
+            }
+        }
+    ]
+};
+
+export const terminal = {
+    "id": "NYC1-123",
+    "applicationFirmwareVersion": "1.2.3",
+    "bluetoothFirmwareVersion": "4.5.6"
 };
 
 export const listMerchantUsersResponse = {
