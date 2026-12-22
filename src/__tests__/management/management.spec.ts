@@ -9,6 +9,7 @@ import HttpClientException from "../../httpClient/httpClientException";
 import {unauthorizedError} from "../../__mocks__/management/unauthorized401";
 import {forbiddenError} from "../../__mocks__/management/forbidden403";
 import {invalidUserCreated422} from "../../__mocks__/management/invalidUserCreated422";
+import wire from "../../__mocks__/management/additiveModels.json";
 
 let client: Client;
 let managementService: ManagementAPI;
@@ -34,6 +35,19 @@ beforeEach((): void => {
 
 afterEach(() => {
     nock.cleanAll();
+});
+
+// Scope that also requires the SDK's JSON and API-key headers on every request.
+const jsonScope = (): nock.Scope => nock("https://management-test.adyen.com/v3", {
+    reqheaders: { "content-type": "application/json", "x-api-key": client.config.apiKey as string }
+});
+
+const newTerminalSettings = (): management.TerminalSettings => ({
+    ...wire.terminalSettings,
+    receiptOptions: {
+        headerLine1Format: management.ReceiptOptions.HeaderLine1FormatEnum.Normal,
+        headerLine2Format: management.ReceiptOptions.HeaderLine2FormatEnum.Emphasis
+    }
 });
 
 describe("Management", (): void => {
@@ -351,6 +365,30 @@ describe("Management", (): void => {
             expect(response).toBeTruthy();
         });
 
+        test.each([
+            ["accel", management.PaymentMethodSetupInfo.TypeEnum.Accel],
+            ["nyce", management.PaymentMethodSetupInfo.TypeEnum.Nyce],
+            ["pulse", management.PaymentMethodSetupInfo.TypeEnum.Pulse],
+            ["star", management.PaymentMethodSetupInfo.TypeEnum.Star]
+        ])("should support POST /merchants/{merchantId}/paymentMethodSettings for %s with and without processingType", async (key, type): Promise<void> => {
+            scope = jsonScope();
+            const values = [undefined, management.AccelInfo.ProcessingTypeEnum.Pos,
+                management.AccelInfo.ProcessingTypeEnum.Billpay, management.AccelInfo.ProcessingTypeEnum.Ecom];
+            for (const processingType of values) {
+                const nested = processingType === undefined ? {} : { processingType };
+                const request: management.PaymentMethodSetupInfo = { type, [key]: nested };
+                const expected = { type, [key]: processingType === undefined ? {} : { processingType: String(processingType) } };
+                scope.post(`/merchants/${merchantId}/paymentMethodSettings`, expected).reply(200, { id: paymentMethodId, type });
+
+                const response: management.PaymentMethod = await managementService.PaymentMethodsMerchantLevelApi.requestPaymentMethod(merchantId, request);
+
+                expect(response).toBeTruthy();
+                expect(response.id).toBe(paymentMethodId);
+                expect(response.type).toBe(type);
+            }
+            expect(scope.isDone()).toBe(true);
+        });
+
         it("should support GET /merchants/{merchantId}/paymentMethodSettings/{paymentMethodId}", async (): Promise<void> => {
             scope.get(`/merchants/${merchantId}/paymentMethodSettings/${paymentMethodId}`)
                 .reply(200, responses.paymentMethod);
@@ -547,6 +585,42 @@ describe("Management", (): void => {
 
             expect(response).toBeTruthy();
         });
+
+        it("should send and return the new settings on PATCH /merchants/{merchantId}/terminalSettings", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.patch(`/merchants/${merchantId}/terminalSettings`, wire.terminalSettings)
+                .reply(200, wire.terminalSettings);
+
+            const response: management.TerminalSettings = await managementService.TerminalSettingsMerchantLevelApi.updateTerminalSettings(merchantId, newTerminalSettings());
+
+            expect(response).toBeTruthy();
+            expect(JSON.parse(JSON.stringify(response))).toEqual(wire.terminalSettings);
+            expect(scope.isDone()).toBe(true);
+        });
+    });
+
+    describe("TerminalSettings at company, store and terminal level", (): void => {
+        test.each([
+            ["company", "/companies/companyId/terminalSettings"],
+            ["store", "/stores/storeId/terminalSettings"],
+            ["terminal", "/terminals/terminalId/terminalSettings"]
+        ])("should support PATCH terminal settings at %s level (%s)", async (level, path): Promise<void> => {
+            scope = jsonScope();
+            scope.patch(path, wire.terminalSettings).reply(200, wire.terminalSettings);
+
+            let response: management.TerminalSettings;
+            if (level === "company") {
+                response = await managementService.TerminalSettingsCompanyLevelApi.updateTerminalSettings("companyId", newTerminalSettings());
+            } else if (level === "store") {
+                response = await managementService.TerminalSettingsStoreLevelApi.updateTerminalSettingsByStoreId("storeId", newTerminalSettings());
+            } else {
+                response = await managementService.TerminalSettingsTerminalLevelApi.updateTerminalSettings("terminalId", newTerminalSettings());
+            }
+
+            expect(response).toBeTruthy();
+            expect(JSON.parse(JSON.stringify(response))).toEqual(wire.terminalSettings);
+            expect(scope.isDone()).toBe(true);
+        });
     });
 
     describe("MerchantUsers", (): void => {
@@ -696,6 +770,184 @@ describe("Management", (): void => {
             const response:  management.TestWebhookResponse = await managementService.WebhooksMerchantLevelApi.testWebhook(merchantId, webhookId, testWebhookRequest);
 
             expect(response).toBeTruthy();
+        });
+    });
+
+    describe("CompanyUsers", (): void => {
+        const companyId = "company 1";
+        const createRequest = (): management.CreateCompanyUserRequest => ({
+            username: "sdk-user", email: "sdk@example.test", name: { firstName: "SDK", lastName: "Test" },
+            accountAccess: { accountGroups: [], company: false, merchantAccounts: ["merchant-1"] }
+        });
+        const userResponse = { id: userId, username: "sdk-user", email: "sdk@example.test", roles: [],
+            timeZoneCode: "UTC", accountAccess: wire.accountAccess };
+
+        it("should support POST /companies/{companyId}/users with accountAccess", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.post("/companies/company%201/users", {
+                username: "sdk-user", email: "sdk@example.test", name: { firstName: "SDK", lastName: "Test" },
+                accountAccess: wire.accountAccess
+            }).reply(200, userResponse);
+
+            const response: management.CreateCompanyUserResponse = await managementService.UsersCompanyLevelApi.createNewUser(companyId, createRequest());
+
+            expect(response).toBeTruthy();
+            expect(response.id).toBe(userId);
+            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it("should handle proper errors on POST /companies/{companyId}/users", async (): Promise<void> => {
+            scope.post("/companies/company%201/users").reply(422, invalidUserCreated422);
+
+            try {
+                await managementService.UsersCompanyLevelApi.createNewUser(companyId, createRequest());
+                fail("No exception was thrown");
+            } catch (error) {
+                expect(error instanceof HttpClientException).toBeTruthy();
+                if (error instanceof HttpClientException) {
+                    expect(error.statusCode).toBe(422);
+                    expect(error.errorCode).toBe("31_007");
+                } else {
+                    fail("Error did not contain the expected data");
+                }
+            }
+        });
+
+        it("should support PATCH /companies/{companyId}/users/{userId} with accountAccess", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.patch(`/companies/company%201/users/${userId}`, { accountAccess: wire.accountAccess }).reply(200, userResponse);
+
+            const response: management.CompanyUser = await managementService.UsersCompanyLevelApi.updateUserDetails(companyId, userId, {
+                accountAccess: createRequest().accountAccess
+            });
+
+            expect(response).toBeTruthy();
+            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it("should support GET /companies/{companyId}/users/{userId} with accountAccess", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.get(`/companies/company%201/users/${userId}`).reply(200, userResponse);
+
+            const response: management.CompanyUser = await managementService.UsersCompanyLevelApi.getUserDetails(companyId, userId);
+
+            expect(response).toBeTruthy();
+            expect(response.accountAccess).toEqual(wire.accountAccess);
+            expect(scope.isDone()).toBe(true);
+        });
+    });
+
+    describe("Stores", (): void => {
+        it("should support POST /merchants/{merchantId}/stores with Japanese localized information", async (): Promise<void> => {
+            scope = jsonScope();
+            const localizedInformation: management.LocalizedInformation = {
+                localShopperStatement: [], localStoreName: wire.localizedInformation.localStoreName,
+                localizedAddress: wire.localizedInformation.localizedAddress.map(address => ({
+                    fields: address.fields,
+                    script: address.script === "ja-Kana" ? management.JapaneseLocalizedAddress.ScriptEnum.JaKana :
+                        management.JapaneseLocalizedAddress.ScriptEnum.JaHani
+                }))
+            };
+            const store = { address: { country: "JP" }, description: "Tokyo store", phoneNumber: "+81312345678", shopperStatement: "SDK Store" };
+            scope.post(`/merchants/${merchantId}/stores`, { ...store, localizedInformation: wire.localizedInformation })
+                .reply(200, { id: "storeId", localizedInformation: wire.localizedInformation });
+
+            const response: management.Store = await managementService.AccountStoreLevelApi.createStoreByMerchantId(merchantId, { ...store, localizedInformation });
+
+            expect(response).toBeTruthy();
+            expect(response.localizedInformation?.localStoreName).toEqual(wire.localizedInformation.localStoreName);
+            expect(response.localizedInformation?.localizedAddress?.map(address => address.fields)).toEqual(
+                wire.localizedInformation.localizedAddress.map(address => address.fields));
+            expect(response.localizedInformation?.localizedAddress?.[0]).toBeInstanceOf(management.JapaneseLocalizedAddress);
+            expect(response.localizedInformation?.localizedAddress?.[1]).toBeInstanceOf(management.JapaneseLocalizedAddress);
+            expect(scope.isDone()).toBe(true);
+        });
+    });
+
+    describe("SplitConfigurations", (): void => {
+        const ruleConditions = { currency: "EUR", fundingSource: "credit", paymentMethod: "visa", shopperInteraction: "POS" };
+
+        it("should support POST /merchants/{merchantId}/splitConfigurations with DCC and card usage", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.post(`/merchants/${merchantId}/splitConfigurations`, wire.splitConfiguration).reply(200, wire.splitConfiguration);
+
+            const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.createSplitConfiguration(merchantId, {
+                description: "Card usage splits",
+                rules: [{
+                    currency: "EUR", fundingSource: management.SplitConfigurationRule.FundingSourceEnum.Credit,
+                    paymentMethod: "visa", shopperInteraction: management.SplitConfigurationRule.ShopperInteractionEnum.Pos,
+                    cardUsageType: management.SplitConfigurationRule.CardUsageTypeEnum.Commercial,
+                    splitLogic: { commission: { fixedAmount: 0 }, dcc: { accountHolderPercentage: 0 } }
+                }]
+            });
+
+            expect(response).toBeTruthy();
+            expect(response.rules[0].cardUsageType).toBe("commercial");
+            expect(response.rules[0].splitLogic.dcc?.accountHolderPercentage).toBe(0);
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it("should support PATCH /merchants/{merchantId}/splitConfigurations/{splitConfigurationId}/rules/{ruleId} with card usage", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.patch(`/merchants/${merchantId}/splitConfigurations/splitId/rules/ruleId`, { ...ruleConditions, cardUsageType: "consumer" })
+                .reply(200, wire.splitConfiguration);
+
+            const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.updateSplitConditions(merchantId, "splitId", "ruleId", {
+                ...ruleConditions, cardUsageType: management.UpdateSplitConfigurationRuleRequest.CardUsageTypeEnum.Consumer
+            });
+
+            expect(response).toBeTruthy();
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it("should support PATCH /merchants/{merchantId}/splitConfigurations/{splitConfigurationId}/rules/{ruleId}/splitLogic/{splitLogicId} with DCC", async (): Promise<void> => {
+            scope = jsonScope();
+            const splitLogic = { commission: { fixedAmount: 0 }, dcc: { accountHolderPercentage: 0 } };
+            scope.patch(`/merchants/${merchantId}/splitConfigurations/splitId/rules/ruleId/splitLogic/logicId`, splitLogic)
+                .reply(200, wire.splitConfiguration);
+
+            const response: management.SplitConfiguration = await managementService.SplitConfigurationMerchantLevelApi.updateSplitLogic(merchantId, "splitId", "ruleId", "logicId", splitLogic);
+
+            expect(response).toBeTruthy();
+            expect(response.rules[0].splitLogic.dcc?.accountHolderPercentage).toBe(0);
+            expect(scope.isDone()).toBe(true);
+        });
+    });
+
+    describe("Terminals", (): void => {
+        it("should support GET /terminals and return firmware versions", async (): Promise<void> => {
+            scope = jsonScope();
+            scope.get("/terminals").query({ pageNumber: 1, pageSize: 1 }).reply(200, { data: [wire.terminal] });
+
+            const response: management.ListTerminalsResponse = await managementService.TerminalsTerminalLevelApi.listTerminals(undefined, undefined, undefined, undefined, undefined, undefined, 1, 1);
+
+            expect(response).toBeTruthy();
+            expect(response.data?.[0].applicationFirmwareVersion).toBe("1.2.3");
+            expect(response.data?.[0].bluetoothFirmwareVersion).toBe("4.5.6");
+            expect(scope.isDone()).toBe(true);
+        });
+    });
+
+    describe("TerminalActions", (): void => {
+        it("should support POST /terminals/scheduleActions with concrete action details", async (): Promise<void> => {
+            scope = jsonScope();
+            const actionDetails = { type: "ReleaseUpdate", updateAtFirstMaintenanceCall: false };
+            scope.post("/terminals/scheduleActions", { actionDetails, terminalIds: ["terminalId"] })
+                .reply(200, { actionDetails, totalScheduled: 1, totalErrors: 0 });
+
+            const response: management.ScheduleTerminalActionsResponse = await managementService.TerminalActionsTerminalLevelApi.createTerminalAction({
+                actionDetails: { type: management.ReleaseUpdateDetails.TypeEnum.ReleaseUpdate, updateAtFirstMaintenanceCall: false },
+                terminalIds: ["terminalId"]
+            });
+
+            expect(response).toBeTruthy();
+            expect(response.actionDetails).toBeInstanceOf(management.ReleaseUpdateDetails);
+            expect(response.actionDetails).toMatchObject(actionDetails);
+            expect(response.totalScheduled).toBe(1);
+            expect(response.totalErrors).toBe(0);
+            expect(scope.isDone()).toBe(true);
         });
     });
 
