@@ -1,7 +1,7 @@
 import nock from "nock";
-import { ManagementAPI, Types } from "../index";
-import { createClient } from "../__mocks__/base";
-import wire from "../__mocks__/management/additiveModels.json";
+import { ManagementAPI, Types } from "../../index";
+import { createClient } from "../../__mocks__/base";
+import wire from "../../__mocks__/management/additiveModels.json";
 
 const management = Types.management;
 let api: ManagementAPI;
