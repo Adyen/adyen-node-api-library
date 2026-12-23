@@ -958,7 +958,7 @@ describe("Management payment method response contracts", () => {
         ["omitted", { id: "payment-1" }],
         ["empty", responses.paymentMethodEmptyResponseInfos],
         ["populated", responses.paymentMethodPopulatedResponseInfos]
-    ])("GET payment method details and list map %s response information", async (_label, wire) => {
+    ])("GET payment method details and list map %s response information", async (label, wire) => {
         scope = jsonScope();
         scope.get("/merchants/merchant%2F1/paymentMethodSettings/payment%2F1").reply(200, wire);
         scope.get("/merchants/merchant%2F1/paymentMethodSettings")
@@ -974,7 +974,7 @@ describe("Management payment method response contracts", () => {
         expect(list.pagesTotal).toBe(1);
         expect(list.data?.[0]).toBeInstanceOf(management.PaymentMethod);
         expect(JSON.parse(JSON.stringify(list.data))).toEqual([wire]);
-        if (_label === "populated") {
+        if (label === "populated") {
             expect(detail.accel).toBeInstanceOf(management.AccelResponseInfo);
             expect(detail.valuelink).toBeInstanceOf(management.ValuelinkResponseInfo);
             expect(detail.paypal?.directCapture).toBe(false);
