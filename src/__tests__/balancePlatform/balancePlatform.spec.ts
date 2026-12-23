@@ -677,6 +677,77 @@ describe("Balance Platform", (): void => {
             expect(response.status).toBe("active");
         });
 
+        it("should support POST /transactionRules with a bypass rule that overrides another rule", async (): Promise<void> => {
+            let requestBody: any;
+            scope.post("/transactionRules", (body) => {
+                requestBody = body;
+                return true;
+            }).reply(200, {
+                "description": "Bypass the MCC block for this card",
+                "entityKey": {
+                    "entityReference": "PI3227C223222B5BPCMFXD2XG",
+                    "entityType": "paymentInstrument"
+                },
+                "interval": {
+                    "type": "perTransaction"
+                },
+                "overridesRule": "TR00000000000000000000000001",
+                "reference": "YOUR_REFERENCE_BYPASS",
+                "status": "active",
+                "type": "bypass",
+                "id": transactionRuleId
+            });
+            const request: Types.balancePlatform.TransactionRuleInfo = {
+                "description": "Bypass the MCC block for this card",
+                "reference": "YOUR_REFERENCE_BYPASS",
+                "entityKey": {
+                    "entityType": "paymentInstrument",
+                    "entityReference": "PI3227C223222B5BPCMFXD2XG"
+                },
+                "interval": {
+                    "type": Types.balancePlatform.TransactionRuleInterval.TypeEnum.PerTransaction
+                },
+                "overridesRule": "TR00000000000000000000000001",
+                "ruleRestrictions": {
+                    "mccs": {
+                        "operation": "anyMatch",
+                        "value": ["5411"]
+                    }
+                },
+                "type": Types.balancePlatform.TransactionRuleInfo.TypeEnum.Bypass
+            };
+
+            const response: Types.balancePlatform.TransactionRule = await balancePlatformService.TransactionRulesApi.createTransactionRule(request);
+
+            expect(requestBody.overridesRule).toBe("TR00000000000000000000000001");
+            expect(requestBody.type).toBe("bypass");
+            expect(response.overridesRule).toBe("TR00000000000000000000000001");
+            expect(response.type).toBe(Types.balancePlatform.TransactionRule.TypeEnum.Bypass);
+        });
+
+        it("should support GET /transactionRules/{transactionRuleId} with a limitUsage rule", async (): Promise<void> => {
+            scope.get(`/transactionRules/${transactionRuleId}`)
+                .reply(200, {
+                    "transactionRule": {
+                        "description": "Limit usage",
+                        "entityKey": {
+                            "entityReference": "PI3227C223222B5BPCMFXD2XG",
+                            "entityType": "paymentInstrument"
+                        },
+                        "interval": {
+                            "type": "monthly"
+                        },
+                        "reference": "myLimitRule",
+                        "type": "limitUsage",
+                        "id": transactionRuleId
+                    }
+                });
+
+            const response: Types.balancePlatform.TransactionRuleResponse = await balancePlatformService.TransactionRulesApi.getTransactionRule(transactionRuleId);
+
+            expect(response.transactionRule!.type).toBe(Types.balancePlatform.TransactionRule.TypeEnum.LimitUsage);
+        });
+
         it("should support GET /transactionRules/{transactionRuleId}", async (): Promise<void> => {
             scope.get(`/transactionRules/${transactionRuleId}`)
                 .reply(200, {
@@ -1417,6 +1488,17 @@ describe("Balance Platform", (): void => {
             expect(response.scaDevice?.name).toBe("My Device");
             expect(response.scaDevice?.type).toBe("ios");
             expect(response.sdkInput).toBe("eyJjaGFsbGVuZ2UiOiJVWEZaTURONGNXWjZUVFExUlhWV2JuaEJPVzVzTm05cVVEUktUbFZtZGtrPSJ9");
+        });
+
+        it("should support DELETE /scaDevices/{deviceId}", async (): Promise<void> => {
+            const deviceId = "BSDR42XV3223223S5N6CDQDGH53M8H";
+            scope.delete(`/scaDevices/${deviceId}`)
+                .reply(204);
+
+            const response = await balancePlatformService.SCADeviceManagementApi.deleteScaDevice(deviceId);
+
+            expect(response).toBeUndefined();
+            expect(scope.isDone()).toBeTruthy();
         });
 
         it("should support PATCH /scaDevices/{deviceId}", async (): Promise<void> => {
