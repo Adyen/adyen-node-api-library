@@ -202,7 +202,7 @@ describe("ManagedPayoutSchedules", (): void => {
                 balanceAccountId,
                 scheduleId,
                 1,
-                [Types.balancePlatform.ExecutionResult.Succeeded]
+                Types.balancePlatform.ExecutionResult.Succeeded
             );
 
             expect(response.payoutScheduleExecutions.length).toBe(1);
