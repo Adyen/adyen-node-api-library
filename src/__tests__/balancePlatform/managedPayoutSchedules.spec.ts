@@ -155,11 +155,11 @@ describe("ManagedPayoutSchedules", (): void => {
                     payoutScheduleExecutions: [
                         {
                             id: "PS0000000000001",
-                            result: "skipped",
+                            result: "failed",
                             triggeredAt: "2026-03-11T08:00:00Z",
                             resultDetails: {
-                                reasonCode: "noBalanceToPayOut",
-                                reason: "No balance to pay out"
+                                reasonCode: "transferFailed",
+                                reason: "The payout transfer failed"
                             }
                         },
                         {
@@ -178,7 +178,7 @@ describe("ManagedPayoutSchedules", (): void => {
             expect(response.payoutScheduleExecutions).toBeDefined();
             expect(response.payoutScheduleExecutions.length).toBe(2);
             expect(response.payoutScheduleExecutions[0].id).toBe("PS0000000000001");
-            expect(response.payoutScheduleExecutions[0].result).toBe("skipped");
+            expect(response.payoutScheduleExecutions[0].result).toBe("failed");
             expect(response.payoutScheduleExecutions[1].id).toBe("PS0000000000002");
             expect(response.payoutScheduleExecutions[1].result).toBe("succeeded");
         });
@@ -207,6 +207,25 @@ describe("ManagedPayoutSchedules", (): void => {
 
             expect(response.payoutScheduleExecutions.length).toBe(1);
             expect(response.payoutScheduleExecutions[0].result).toBe("succeeded");
+        });
+
+        it("should support GET /balanceAccounts/{id}/payoutSchedules/{scheduleId}/executions with multiple results and limit", async (): Promise<void> => {
+            scope.get(`/balanceAccounts/${balanceAccountId}/payoutSchedules/${scheduleId}/executions`)
+                .query({ offset: "1", results: "succeeded,failed", limit: "5" })
+                .reply(200, {
+                    payoutScheduleExecutions: []
+                });
+
+            const response: Types.balancePlatform.PayoutScheduleExecutions = await balancePlatformService.ManagedPayoutSchedulesApi.getPayoutScheduleExecutions(
+                balanceAccountId,
+                scheduleId,
+                1,
+                "succeeded,failed",
+                5
+            );
+
+            expect(response.payoutScheduleExecutions).toEqual([]);
+            expect(scope.isDone()).toBe(true);
         });
     });
 

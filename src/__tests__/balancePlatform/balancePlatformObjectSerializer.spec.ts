@@ -7,6 +7,11 @@ import { AddressRequirement } from "../../typings/balancePlatform/addressRequire
 import { AmountMinMaxRequirement } from "../../typings/balancePlatform/amountMinMaxRequirement";
 import { IbanAccountIdentificationRequirement } from "../../typings/balancePlatform/ibanAccountIdentificationRequirement";
 import { PaymentInstrumentRequirement } from "../../typings/balancePlatform/paymentInstrumentRequirement";
+import { BalancePlatformConfiguration } from "../../typings/balancePlatform/balancePlatformConfiguration";
+import { BalanceAccountConfigurationUpdate } from "../../typings/balancePlatform/balanceAccountConfigurationUpdate";
+import { MandateUpdate } from "../../typings/balancePlatform/mandateUpdate";
+import { BalanceWebhookSettingInfoUpdate } from "../../typings/balancePlatform/balanceWebhookSettingInfoUpdate";
+import { Condition } from "../../typings/balancePlatform/condition";
 
 describe("ObjectSerializer - BankAccountAccountIdentification discriminator", () => {
     it("should resolve 'iban' to IbanAccountIdentification", () => {
@@ -217,5 +222,61 @@ describe("ObjectSerializer - TransferRouteRequirementsInner discriminator", () =
         expect(roundTripped).toBeInstanceOf(AmountMinMaxRequirement);
         expect(roundTripped.min).toBe(500);
         expect(roundTripped.max).toBe(50000);
+    });
+});
+
+describe("ObjectSerializer - payout schedule and update models", () => {
+    it("should keep userSettlementTime as a string and allow a missing userSettlementTimeZone", () => {
+        const raw = {
+            balancePlatformId: "BP000000000000000000001",
+            createdAt: "2024-01-15T10:30:00Z",
+            payoutScheduleDescription: "Standard",
+            userSettlementDelay: 2,
+            userSettlementTime: "11:30:00"
+        };
+        const result = ObjectSerializer.deserialize(raw, "BalancePlatformConfiguration") as BalancePlatformConfiguration;
+        expect(result).toBeInstanceOf(BalancePlatformConfiguration);
+        expect(result.userSettlementTime).toBe("11:30:00");
+        expect(result.userSettlementTimeZone).toBeUndefined();
+        expect(result.createdAt).toBeInstanceOf(Date);
+    });
+
+    it("should serialize falsy and null values in BalanceAccountConfigurationUpdate", () => {
+        const update: BalanceAccountConfigurationUpdate = {
+            description: null,
+            enabled: false,
+            maxPayoutAmount: 0,
+            retainedAmount: 0
+        };
+        const serialized = JSON.parse(JSON.stringify(ObjectSerializer.serialize(update, "BalanceAccountConfigurationUpdate")));
+        expect(serialized).toEqual({
+            description: null,
+            enabled: false,
+            maxPayoutAmount: 0,
+            retainedAmount: 0
+        });
+    });
+
+    it("should serialize a null paymentInstrumentId in MandateUpdate", () => {
+        const update: MandateUpdate = { paymentInstrumentId: null };
+        const serialized = JSON.parse(JSON.stringify(ObjectSerializer.serialize(update, "MandateUpdate")));
+        expect(serialized).toEqual({ paymentInstrumentId: null });
+    });
+
+    it("should serialize null, empty and populated conditions in BalanceWebhookSettingInfoUpdate", () => {
+        const serialize = (update: BalanceWebhookSettingInfoUpdate) =>
+            JSON.parse(JSON.stringify(ObjectSerializer.serialize(update, "BalanceWebhookSettingInfoUpdate")));
+
+        expect(serialize({ conditions: null })).toEqual({ conditions: null });
+        expect(serialize({ conditions: [] })).toEqual({ conditions: [] });
+        expect(serialize({
+            conditions: [{
+                balanceType: Condition.BalanceTypeEnum.Available,
+                conditionType: Condition.ConditionTypeEnum.LessThan,
+                value: 1000
+            }]
+        })).toEqual({
+            conditions: [{ balanceType: "available", conditionType: "lessThan", value: 1000 }]
+        });
     });
 });
