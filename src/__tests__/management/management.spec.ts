@@ -952,3 +952,64 @@ describe("Management", (): void => {
         });
     });
 });
+
+describe("Management payment method response contracts", () => {
+    test.each([
+        ["omitted", { id: "payment-1" }],
+        ["empty", responses.paymentMethodEmptyResponseInfos],
+        ["populated", responses.paymentMethodPopulatedResponseInfos]
+    ])("GET payment method details and list map %s response information", async (_label, wire) => {
+        scope = jsonScope();
+        scope.get("/merchants/merchant%2F1/paymentMethodSettings/payment%2F1").reply(200, wire);
+        scope.get("/merchants/merchant%2F1/paymentMethodSettings")
+            .query({ pageSize: 2, pageNumber: 1 })
+            .reply(200, { data: [wire], itemsTotal: 1, pagesTotal: 1 });
+        const detail = await managementService.PaymentMethodsMerchantLevelApi.getPaymentMethodDetails("merchant/1", "payment/1");
+        const list = await managementService.PaymentMethodsMerchantLevelApi.getAllPaymentMethods("merchant/1", undefined, undefined, 2, 1);
+        expect(detail).toBeTruthy();
+        expect(detail).toBeInstanceOf(management.PaymentMethod);
+        expect(JSON.parse(JSON.stringify(detail))).toEqual(wire);
+        expect(list).toBeTruthy();
+        expect(list.itemsTotal).toBe(1);
+        expect(list.pagesTotal).toBe(1);
+        expect(list.data?.[0]).toBeInstanceOf(management.PaymentMethod);
+        expect(JSON.parse(JSON.stringify(list.data))).toEqual([wire]);
+        if (_label === "populated") {
+            expect(detail.accel).toBeInstanceOf(management.AccelResponseInfo);
+            expect(detail.valuelink).toBeInstanceOf(management.ValuelinkResponseInfo);
+            expect(detail.paypal?.directCapture).toBe(false);
+        }
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each(["auth", "sale"])("GET payment method details retains %s for all four networks", async networkProcessingMode => {
+        scope = jsonScope();
+        const wire = { id: "payment-1", accel: { networkProcessingMode }, nyce: { networkProcessingMode },
+            pulse: { networkProcessingMode }, star: { networkProcessingMode } };
+        scope.get(`/merchants/${merchantId}/paymentMethodSettings/${paymentMethodId}`).reply(200, wire);
+        const response = await managementService.PaymentMethodsMerchantLevelApi.getPaymentMethodDetails(merchantId, paymentMethodId);
+        expect(response).toBeTruthy();
+        expect([response.accel?.networkProcessingMode, response.nyce?.networkProcessingMode,
+            response.pulse?.networkProcessingMode, response.star?.networkProcessingMode]).toEqual(Array(4).fill(networkProcessingMode));
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each(["PIN", "NO PIN"])("POST Valuelink uses replacement fields with %s", async pin => {
+        scope = jsonScope();
+        const pinSupport = pin === "PIN" ? management.ValuelinkInfo.PinSupportEnum.Pin : management.ValuelinkInfo.PinSupportEnum.NoPin;
+        const valuelink = { ...requests.valuelinkPaymentMethod.valuelink!, pinSupport,
+            submitterId: "legacy-submitter", terminalId: "legacy-terminal" };
+        const wire = { alternateMerchantNumber: "alternate-1", authorisationMid: "value-mid", pinSupport: pin };
+        const responseWire = { id: "payment-1", valuelink: { ...wire, submitterId: "legacy-submitter", terminalId: "legacy-terminal" } };
+        scope.post("/merchants/merchant%2F1/paymentMethodSettings", { type: "valuelink", valuelink: wire }).reply(200, responseWire);
+        const created = await managementService.PaymentMethodsMerchantLevelApi.requestPaymentMethod("merchant/1", {
+            ...requests.valuelinkPaymentMethod, valuelink
+        });
+        expect(created).toBeTruthy();
+        expect(created.valuelink).toBeInstanceOf(management.ValuelinkResponseInfo);
+        expect(JSON.parse(JSON.stringify(created))).toEqual({ id: "payment-1", valuelink: wire });
+        expect(created.valuelink).not.toHaveProperty("submitterId");
+        expect(created.valuelink).not.toHaveProperty("terminalId");
+        expect(scope.isDone()).toBe(true);
+    });
+});

@@ -1608,3 +1608,31 @@ export const testWebhookResponse = {
         "status": "string"
     }]
 };
+
+export const paymentMethodEmptyResponseInfos = {
+    id: "payment-1",
+    accel: {}, applePay: {}, nyce: {}, payme: {}, paypal: {}, payto: {}, pulse: {},
+    sodexo: {}, sofort: {}, star: {}, svs: {}, swish: {}, twint: {}, valuelink: {},
+    vipps: {}, wechatpay_pos: {}, wechatpay: {}
+};
+
+export const paymentMethodPopulatedResponseInfos = {
+    id: "payment-1",
+    accel: { processingType: "pos", networkProcessingMode: "auth" },
+    applePay: { domains: ["https://shop.example.test"] },
+    nyce: { processingType: "billpay", networkProcessingMode: "sale" },
+    payme: { displayName: "Test shop", logo: "TEST_LOGO", supportEmail: "support@example.test" },
+    paypal: { payerId: "TEST_PAYER", subject: "shop@example.test", directCapture: false },
+    payto: { merchantName: "Test shop", payToPurpose: "retail" },
+    pulse: { processingType: "ecom", networkProcessingMode: "auth" },
+    sodexo: { merchantContactPhone: "TEST_PHONE" },
+    sofort: { currencyCode: "EUR", logo: "TEST_LOGO" },
+    star: { processingType: "pos", networkProcessingMode: "sale" },
+    svs: { authorisationMid: "svs-mid", currencyCode: "EUR" },
+    swish: { swishNumber: "TEST_SWISH_NUMBER" },
+    twint: { logo: "TEST_LOGO" },
+    valuelink: { alternateMerchantNumber: "alternate-1", authorisationMid: "value-mid", pinSupport: "PIN" },
+    vipps: { logo: "TEST_LOGO" },
+    wechatpay_pos: { contactPersonName: "Test contact", email: "pos@example.test" },
+    wechatpay: { contactPersonName: "Test contact", email: "web@example.test" }
+};
