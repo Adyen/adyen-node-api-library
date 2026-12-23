@@ -1608,3 +1608,81 @@ export const testWebhookResponse = {
         "status": "string"
     }]
 };
+
+export const paymentMethodSetupBodies = {
+    ancv: { type: "ancv", ancv: { shopId: "shop-1" } },
+    boncard: { type: "boncard", boncard: { terminalId: "terminal-1" } },
+    ebt: { type: "ebt", ebt: { fnaNumber: "1234567" } },
+    pix: { type: "pix", pix: { allowPayByBank: false, allowRecurring: true } },
+    canadianPayByBank: { type: "paybybank_plaid_ca", paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Test store" } } },
+    carnet: { type: "carnet", carnet: { addMccAcronym: false, transactionDescription: { doingBusinessAsName: "Test store" } } },
+    alipayPlus: { type: "alipay_plus_truemoney", alipayPlus: { branchName: "Test branch", merchantMobileAppName: "",
+        productServiceDescription: "Books", settlementCurrencyCode: "THB" } },
+    cashapp: { type: "cashapp" },
+    directDebitAu: { type: "directdebit_AU" },
+    wero: { type: "wero" }
+};
+
+export const paymentMethodUpdateBodies = {
+    boncard: { boncard: { terminalId: "terminal-2" } },
+    cashapp: { cashapp: { logoUrl: "https://example.com/logo.png", merchantName: "" } },
+    ebt: { ebt: { fnaNumber: "7654321" } },
+    canadianPayByBank: { paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Updated store" } } }
+};
+
+export const paymentMethodWithAdditions = {
+    id: "payment/1",
+    type: "ancv",
+    ancv: { shopId: "shop-1" },
+    boncard: { terminalId: "terminal-1" },
+    ebt: { fnaNumber: "1234567" },
+    pix: { allowPayByBank: false, allowRecurring: true },
+    paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Test store" } },
+    associatedPaymentMethods: [{ enabled: false, id: "associated-1", type: "wero" }],
+    merchantCategoryCode: "5942",
+    mid: ""
+};
+
+export const paymentMethodsWithAdditions = {
+    data: [paymentMethodWithAdditions],
+    itemsTotal: 11,
+    pagesTotal: 2,
+    typesWithErrors: ["ancv", "boncard", "cashapp", "directdebit_AU", "ebt", "paybybank_plaid_ca", "pix", "wero"]
+};
+
+export const clientCertificate = {
+    caChain: ["TEST-ONLY-INTERMEDIATE", "TEST-ONLY-ROOT"],
+    id: "certificate-1",
+    leaf: "TEST-ONLY-LEAF",
+    serialNumber: "123",
+    subjectDN: "CN=test.example"
+};
+
+export const certificateSearchResponse = { data: [clientCertificate] };
+
+export const defaultErrorResponse = {
+    detail: "The supplied field is invalid.",
+    errorCode: "30_100",
+    instance: "/test-request",
+    invalidFields: [{ name: "name", message: "Invalid value", value: "" }],
+    requestId: "test-request",
+    status: 422,
+    title: "Invalid request",
+    type: "https://docs.adyen.com/errors/validation"
+};
+
+export const themeAsset = {
+    model: "AMS1",
+    type: "homeScreen",
+    url: "https://example.com/theme.png"
+};
+
+export const createThemeResponse = { id: "theme/1", mode: "dark", name: "Night theme" };
+export const updateThemeResponse = { id: "theme/1", mode: "light", name: "" };
+export const themeWithAssets = {
+    id: "theme/1",
+    mode: "dark",
+    name: "Night theme",
+    assets: [themeAsset]
+};
+export const listThemesResponse = { data: [{ id: "theme/1", mode: "dark", name: "Night theme" }], hasNextPage: false };

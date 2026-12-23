@@ -62,6 +62,98 @@ function checkRejectedAssignments(): void {
     void [invalidAccel, invalidNyce, invalidPulse, invalidStar, required, invalidAccess, invalidAddress, invalidReceipt, invalidStandalone, invalidRule];
 }
 
+const newPaymentTypes: Types.management.PaymentMethodSetupInfo.TypeEnum[] = [
+    management.PaymentMethodSetupInfo.TypeEnum.Ancv, management.PaymentMethodSetupInfo.TypeEnum.Boncard,
+    management.PaymentMethodSetupInfo.TypeEnum.Cashapp, management.PaymentMethodSetupInfo.TypeEnum.DirectdebitAu,
+    management.PaymentMethodSetupInfo.TypeEnum.Ebt, management.PaymentMethodSetupInfo.TypeEnum.PaybybankPlaidCa,
+    management.PaymentMethodSetupInfo.TypeEnum.Pix, management.PaymentMethodSetupInfo.TypeEnum.Wero
+];
+const newErrorTypes: Types.management.PaymentMethodResponse.TypesWithErrorsEnum[] = [
+    management.PaymentMethodResponse.TypesWithErrorsEnum.Ancv, management.PaymentMethodResponse.TypesWithErrorsEnum.Boncard,
+    management.PaymentMethodResponse.TypesWithErrorsEnum.Cashapp, management.PaymentMethodResponse.TypesWithErrorsEnum.DirectdebitAu,
+    management.PaymentMethodResponse.TypesWithErrorsEnum.Ebt, management.PaymentMethodResponse.TypesWithErrorsEnum.PaybybankPlaidCa,
+    management.PaymentMethodResponse.TypesWithErrorsEnum.Pix, management.PaymentMethodResponse.TypesWithErrorsEnum.Wero
+];
+const previousCarnet: Types.management.GenericPmWithTdiInfo = { transactionDescription: { doingBusinessAsName: "Legacy store" } };
+const paymentSetup: Types.management.PaymentMethodSetupInfo = {
+    type: management.PaymentMethodSetupInfo.TypeEnum.Ancv, ancv: { shopId: "shop-1" }, boncard: { terminalId: "terminal-1" },
+    ebt: { fnaNumber: "1234567" }, pix: { allowPayByBank: false, allowRecurring: true }, carnet: previousCarnet,
+    paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Test store" } },
+    alipayPlus: { branchName: "", merchantMobileAppName: "", productServiceDescription: "" }
+};
+const paymentUpdate: Types.management.UpdatePaymentMethodInfo = {
+    boncard: {}, cashapp: { logoUrl: "", merchantName: "" }, ebt: { fnaNumber: "7654321" }, paybybank_plaid_ca: {}
+};
+const paymentResponse: Types.management.PaymentMethod = {
+    id: "payment-1",
+    ancv: {}, boncard: {}, ebt: {}, pix: {}, paybybank_plaid_ca: {}, merchantCategoryCode: "", mid: "",
+    associatedPaymentMethods: [{ enabled: false, id: "associated-1", type: "wero" }]
+};
+const paymentList: Types.management.PaymentMethodResponse = {
+    data: [paymentResponse], itemsTotal: 1, pagesTotal: 1, typesWithErrors: newErrorTypes
+};
+const certificateRequest: Types.management.ClientCertificateRequest = {
+    apiCredential: "credential-1", certificateSigningRequest: "TEST-ONLY-CSR"
+};
+const certificate: Types.management.ClientCertificateWithChain = {
+    caChain: [], id: "certificate-1", leaf: "TEST-ONLY-LEAF", serialNumber: "123", subjectDN: "CN=test.example"
+};
+const certificateList: Types.management.CertificateSearchResponse = { data: [certificate] };
+const optionalError: Types.management.DefaultErrorResponseEntity = {};
+const themeRequest: Types.management.CreateThemeRequest = { mode: management.ThemeMode.Dark, name: "Night theme" };
+const themeUpdates: Types.management.ThemeUpdateRequest[] = [{}, { name: null }, { name: "" },
+    { mode: management.ThemeUpdateRequest.ModeEnum.Light }];
+const themeAsset: Types.management.ThemeAsset = { model: "AMS1", type: "homeScreen", url: "https://example.com/theme.png" };
+const theme: Types.management.ThemeWithAssetDetails = { id: "theme-1", mode: management.ThemeMode.Light, name: "", assets: [themeAsset] };
+const createdTheme: Types.management.CreateThemeResponse = theme;
+const updatedTheme: Types.management.UpdateThemeResponse = theme;
+const themeSummary: Types.management.ThemeSummary = theme;
+const themeList: Types.management.ListThemesResponse = { data: [themeSummary], hasNextPage: false };
+
+function checkRejectedFeatureAssignments(): void {
+    // @ts-expect-error ANCV setup requires shopId.
+    const invalidAncv: Types.management.AncvInfo = {};
+    // @ts-expect-error Boncard setup requires terminalId.
+    const invalidBoncard: Types.management.BoncardInfo = {};
+    // @ts-expect-error EBT setup requires fnaNumber.
+    const invalidEbt: Types.management.EbtInfo = {};
+    // @ts-expect-error EBT update also requires fnaNumber.
+    const invalidEbtUpdate: Types.management.EbtUpdateInfo = {};
+    // @ts-expect-error Canadian Pay by Bank preserves the declared snake-case wire key.
+    const invalidCanadianKey: Types.management.PaymentMethodSetupInfo = { type: management.PaymentMethodSetupInfo.TypeEnum.PaybybankPlaidCa, paybybankPlaidCa: {} };
+    // @ts-expect-error A CSR is required when generating a certificate.
+    const invalidCertificate: Types.management.ClientCertificateRequest = { apiCredential: "credential-1" };
+    // @ts-expect-error Certificate chains contain strings, not numeric values.
+    const invalidChain: Types.management.ClientCertificateWithChain = { ...certificate, caChain: [1] };
+    // @ts-expect-error Create-theme mode is a public enum.
+    const invalidTheme: Types.management.CreateThemeRequest = { name: "Night theme", mode: "automatic" };
+    // @ts-expect-error Nullable names accept strings, not numbers.
+    const invalidThemeName: Types.management.ThemeUpdateRequest = { name: 1 };
+    // @ts-expect-error Theme update mode is optional, but not nullable.
+    const invalidThemeMode: Types.management.ThemeUpdateRequest = { mode: null };
+    // @ts-expect-error Theme assets require a URL.
+    const invalidAsset: Types.management.ThemeAsset = { model: "AMS1", type: "homeScreen" };
+    void [invalidAncv, invalidBoncard, invalidEbt, invalidEbtUpdate, invalidCanadianKey, invalidCertificate, invalidChain,
+        invalidTheme, invalidThemeName, invalidThemeMode, invalidAsset];
+}
+
+test("public Management exports support payment additions, certificates and themes", () => {
+    const expectedTypes = ["ancv", "boncard", "cashapp", "directdebit_AU", "ebt", "paybybank_plaid_ca", "pix", "wero"];
+    expect(newPaymentTypes).toEqual(expectedTypes);
+    expect(newErrorTypes).toEqual(expectedTypes);
+    expect(paymentSetup.carnet).toEqual(previousCarnet);
+    expect(paymentUpdate.ebt?.fnaNumber).toBe("7654321");
+    expect(paymentResponse.associatedPaymentMethods?.[0].enabled).toBe(false);
+    expect(paymentList.typesWithErrors).toEqual(expectedTypes);
+    expect(certificateRequest.certificateSigningRequest).toBe("TEST-ONLY-CSR");
+    expect(certificateList.data[0]).toEqual(certificate);
+    expect(optionalError).toEqual({});
+    expect(themeRequest.mode).toBe("dark");
+    expect(themeUpdates.map(update => update.name)).toEqual([undefined, null, "", undefined]);
+    expect([createdTheme, updatedTheme, themeList.data[0]]).toEqual([theme, theme, theme]);
+    expect(typeof checkRejectedFeatureAssignments).toBe("function");
+});
+
 test("public Management exports support additive and merged optional request payloads", () => {
     expect(omittedDebit).toEqual([{}, {}, {}, {}]);
     expect(explicitDebit.map(info => info.processingType)).toEqual(["pos", "billpay", "ecom", "pos"]);
