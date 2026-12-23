@@ -16,6 +16,7 @@ import { CheckoutSessionInstallmentOption } from "./checkoutSessionInstallmentOp
 import { CheckoutSessionThreeDS2RequestData } from "./checkoutSessionThreeDS2RequestData";
 import { Company } from "./company";
 import { DeliveryAddress } from "./deliveryAddress";
+import { EnhancedSchemeData } from "./enhancedSchemeData";
 import { FundOrigin } from "./fundOrigin";
 import { FundRecipient } from "./fundRecipient";
 import { LineItem } from "./lineItem";
@@ -81,6 +82,7 @@ export class CreateCheckoutSessionRequest {
     * When true and `shopperReference` is provided, the payment details will be stored for [recurring payments](https://docs.adyen.com/online-payments/tokenization/#recurring-payment-types) where the shopper is not present, such as subscription or automatic top-up payments.
     */
     "enableRecurring"?: boolean;
+    "enhancedSchemeData"?: EnhancedSchemeData | null;
     /**
     * The date the session expires in [ISO8601](https://www.iso.org/iso-8601-date-and-time-format.html) format. When not specified, the expiry date is set to 1 hour after session creation. You cannot set the session expiry to more than 24 hours after session creation.
     */
@@ -117,6 +119,10 @@ export class CreateCheckoutSessionRequest {
     */
     "mode"?: CreateCheckoutSessionRequest.ModeEnum;
     "mpiData"?: ThreeDSecureData | null;
+    /**
+    * Indicates if the session is payable. If the payment amount is final, set this to **true** to indicate that the session is payable, so that the shopper can proceed to submit the payment. When you set this to **true**, you can no longer update the session.  If you set this to **false**, you must make another request to update the session and set this to **true** before the shopper can submit the payment.  If not specified, this defaults to **true**. 
+    */
+    "payable"?: boolean;
     "platformChargebackLogic"?: PlatformChargebackLogic | null;
     /**
     * Date after which no further authorisations shall be performed. Only for 3D Secure 2.
@@ -354,6 +360,12 @@ export class CreateCheckoutSessionRequest {
             "format": ""
         },
         {
+            "name": "enhancedSchemeData",
+            "baseName": "enhancedSchemeData",
+            "type": "EnhancedSchemeData | null",
+            "format": ""
+        },
+        {
             "name": "expiresAt",
             "baseName": "expiresAt",
             "type": "Date",
@@ -423,6 +435,12 @@ export class CreateCheckoutSessionRequest {
             "name": "mpiData",
             "baseName": "mpiData",
             "type": "ThreeDSecureData | null",
+            "format": ""
+        },
+        {
+            "name": "payable",
+            "baseName": "payable",
+            "type": "boolean",
             "format": ""
         },
         {

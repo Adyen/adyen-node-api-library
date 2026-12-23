@@ -5,7 +5,11 @@ import { MandateNotificationRequest } from "../../typings/configurationWebhooks/
 import { Mandate } from "../../typings/configurationWebhooks/models";
 import { PaymentNotificationRequest } from "../../typings/configurationWebhooks/models";
 import { IbanAccountIdentification } from "../../typings/configurationWebhooks/models";
+import { SweepExecutionNotificationRequest } from "../../typings/configurationWebhooks/models";
+import { SweepExecutionNotificationData } from "../../typings/configurationWebhooks/models";
+import { SweepResultDetails } from "../../typings/configurationWebhooks/models";
 import { AuthenticationNotificationRequest } from "../../typings/acsWebhooks/models";
+import { ChallengeInfo } from "../../typings/acsWebhooks/challengeInfo";
 import { TransferNotificationRequest } from "../../typings/transferWebhooks/models";
 import { NegativeBalanceCompensationWarningNotificationRequest } from "../../typings/negativeBalanceWarningWebhooks/models";
 import { BalanceAccountBalanceNotificationRequest } from "../../typings/balanceWebhooks/models";
@@ -144,7 +148,7 @@ describe("BankingWebhooks Tests", function (): void {
               "authentication": {
                 "acsTransId": "6a4c1709-a42e-4c7f-96c7-1043adacfc97",
                 "challenge": {
-                  "flow": "OOB",
+                  "flow": "OOB_TRIGGER_FL",
                   "lastInteraction": "2022-12-22T15:49:03+01:00"
                 },
                 "challengeIndicator": "01",
@@ -219,7 +223,7 @@ describe("BankingWebhooks Tests", function (): void {
               "authentication": {
                 "acsTransId": "6a4c1709-a42e-4c7f-96c7-1043adacfc97",
                 "challenge": {
-                  "flow": "OOB",
+                  "flow": "OOB_TRIGGER_FL",
                   "lastInteraction": "2022-12-22T15:49:03+01:00"
                 },
                 "challengeIndicator": "01",
@@ -256,6 +260,40 @@ describe("BankingWebhooks Tests", function (): void {
         const acsWebhooksHandler = new AcsWebhooksHandler(jsonString);
         const genericWebhook = acsWebhooksHandler.getGenericWebhook();
         expect(genericWebhook instanceof AuthenticationNotificationRequest).toBe(true);
+    });
+
+    describe("ChallengeInfo.FlowEnum", function (): void {
+        it("should expose exactly the challenge flow wire values", function (): void {
+            expect(Object.values(ChallengeInfo.FlowEnum).sort()).toEqual(
+                ["OOB_TRIGGER_FL", "OTP_PHONE_FL", "PASSKEY_TRIGGER_FL", "PWD_OTP_EMAIL_FL", "PWD_OTP_PHONE_FL"]
+            );
+        });
+
+        it("should not recognize unknown wire values", function (): void {
+            expect(Object.values(ChallengeInfo.FlowEnum)).not.toContain("some_future_flow");
+        });
+
+        it("should pass unknown challenge flows through as raw strings", function (): void {
+            const json = {
+                "type": "balancePlatform.authentication.created",
+                "data": {
+                    "balancePlatform": "YOUR_BALANCE_PLATFORM",
+                    "id": "497f6eca-6276-4993-bfeb-53cbbbba6f08",
+                    "paymentInstrumentId": "PI3227C223222B5BPCMFXD2XG",
+                    "authentication": {
+                        "acsTransId": "6a4c1709-a42e-4c7f-96c7-1043adacfc97",
+                        "challenge": {
+                            "flow": "some_future_flow"
+                        }
+                    }
+                }
+            };
+            const jsonString = JSON.stringify(json);
+            const acsWebhooksHandler = new AcsWebhooksHandler(jsonString);
+            const authenticationNotificationRequest: AuthenticationNotificationRequest = acsWebhooksHandler.getAuthenticationNotificationRequest();
+
+            expect(authenticationNotificationRequest.data.authentication.challenge?.flow).toBe("some_future_flow");
+        });
     });
 
 
@@ -562,6 +600,33 @@ describe("BankingWebhooks Tests", function (): void {
         expect(genericWebhook.type).toEqual("balancePlatform.dispute.created");
     });
 
+    describe("DisputeEventNotification.TypeEnum", function (): void {
+        it("should expose exactly the dispute type wire values", function (): void {
+            expect(Object.values(DisputeEventNotification.TypeEnum).sort()).toEqual(
+                ["cancelled", "duplicate", "fraud", "notAsDescribed", "notDelivered", "other"]
+            );
+        });
+
+        it("should not recognize unknown wire values", function (): void {
+            expect(Object.values(DisputeEventNotification.TypeEnum)).not.toContain("some_future_dispute_type");
+        });
+
+        it("should pass unknown dispute types through as raw strings", function (): void {
+            const json = {
+                "type": "balancePlatform.dispute.created",
+                "data": {
+                    "id": "DS00000000000000000001",
+                    "type": "some_future_dispute_type"
+                }
+            };
+            const jsonString = JSON.stringify(json);
+            const disputeWebhooksHandler = new DisputeWebhooksHandler(jsonString);
+            const disputeNotificationRequest: DisputeNotificationRequest = disputeWebhooksHandler.getDisputeNotificationRequest();
+
+            expect(disputeNotificationRequest.data.type).toBe("some_future_dispute_type");
+        });
+    });
+
     it("should deserialize RelayedAuthorisationRequest webhook", function (): void {
         const json = {
             "accountHolder": {
@@ -841,11 +906,98 @@ describe("BankingWebhooks Tests", function (): void {
         expect(genericWebhook.type).toEqual("balancePlatform.mandate.created");
     });
 
+    it("should deserialize SweepExecutionNotificationRequest webhook", function (): void {
+        const json = {
+            "data": {
+                "balanceAccountId": "BA00000000000000000001",
+                "balanceAccountSweepId": "SWP00000000000000000001",
+                "balancePlatform": "YOUR_BALANCE_PLATFORM",
+                "id": "SE00000000000000000001",
+                "result": "failed",
+                "resultDetails": {
+                    "reason": "Insufficient funds",
+                    "reasonCode": "INSUFFICIENT_FUNDS",
+                    "sweepConfigurationDisabled": true,
+                    "transferId": "TR00000000000000000001"
+                },
+                "triggeredAt": "2026-10-28T10:15:30+01:00"
+            },
+            "environment": "test",
+            "timestamp": "2026-10-28T10:15:31+01:00",
+            "type": "balancePlatform.balanceAccountSweepExecution.failed"
+        };
+        const jsonString = JSON.stringify(json);
+        const configurationWebhooksHandler = new ConfigurationWebhooksHandler(jsonString);
+        const request = configurationWebhooksHandler.getSweepExecutionNotificationRequest();
+
+        expect(request instanceof SweepExecutionNotificationRequest).toBe(true);
+        expect(request.type).toEqual(
+            SweepExecutionNotificationRequest.TypeEnum.BalancePlatformBalanceAccountSweepExecutionFailed
+        );
+        expect(request.environment).toEqual("test");
+        expect(request.timestamp?.toISOString()).toBe(new Date("2026-10-28T10:15:31+01:00").toISOString());
+
+        const data = request.data;
+        expect(data instanceof SweepExecutionNotificationData).toBe(true);
+        expect(data.id).toEqual("SE00000000000000000001");
+        expect(data.balanceAccountId).toEqual("BA00000000000000000001");
+        expect(data.balanceAccountSweepId).toEqual("SWP00000000000000000001");
+        expect(data.balancePlatform).toEqual("YOUR_BALANCE_PLATFORM");
+        expect(data.result).toEqual(SweepExecutionNotificationData.ResultEnum.Failed);
+        expect(data.triggeredAt?.toISOString()).toBe(new Date("2026-10-28T10:15:30+01:00").toISOString());
+
+        const resultDetails = data.resultDetails;
+        expect(resultDetails instanceof SweepResultDetails).toBe(true);
+        expect(resultDetails!.reason).toEqual("Insufficient funds");
+        expect(resultDetails!.reasonCode).toEqual("INSUFFICIENT_FUNDS");
+        expect(resultDetails!.sweepConfigurationDisabled).toBe(true);
+        expect(resultDetails!.transferId).toEqual("TR00000000000000000001");
+
+        // test getGenericWebhook
+        const genericWebhook = configurationWebhooksHandler.getGenericWebhook();
+        expect(genericWebhook instanceof SweepExecutionNotificationRequest).toBe(true);
+        expect(genericWebhook.type).toEqual("balancePlatform.balanceAccountSweepExecution.failed");
+    });
+
+    it.each([
+        "balancePlatform.balanceAccountSweepExecution.succeeded",
+        "balancePlatform.balanceAccountSweepExecution.skipped",
+        "balancePlatform.balanceAccountSweepExecution.failed",
+    ])("should dispatch %s to SweepExecutionNotificationRequest via getGenericWebhook", function (type: string): void {
+        const json = {
+            "data": {
+                "balancePlatform": "YOUR_BALANCE_PLATFORM"
+            },
+            "environment": "test",
+            "type": type
+        };
+        const configurationWebhooksHandler = new ConfigurationWebhooksHandler(JSON.stringify(json));
+        const genericWebhook = configurationWebhooksHandler.getGenericWebhook();
+
+        expect(genericWebhook instanceof SweepExecutionNotificationRequest).toBe(true);
+        expect(genericWebhook.type).toEqual(type);
+    });
+
+    it("should throw when getGenericWebhook receives an unknown sweep execution event type", function (): void {
+        const json = {
+            "data": {
+                "balancePlatform": "YOUR_BALANCE_PLATFORM"
+            },
+            "environment": "test",
+            "type": "balancePlatform.balanceAccountSweepExecution.unknown"
+        };
+        const configurationWebhooksHandler = new ConfigurationWebhooksHandler(JSON.stringify(json));
+
+        expect(() => configurationWebhooksHandler.getGenericWebhook()).toThrow(
+            "Could not parse the json payload"
+        );
+    });
+
     it("should throw SyntaxError when JSON is invalid", function (): void {
         const invalidJsonString = "{ invalid json }";
         expect(() => {
             new DisputeWebhooksHandler(invalidJsonString);
-        }).toThrowError(SyntaxError);
+        }).toThrow(SyntaxError);
     });
 
 });

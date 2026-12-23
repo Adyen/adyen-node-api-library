@@ -38,7 +38,7 @@ export class TransferData {
     */
     "balances"?: Array<BalanceMutation>;
     /**
-    * The category of the transfer.  Possible values:   - **bank**: A transfer involving a [transfer instrument](https://docs.adyen.com/api-explorer/legalentity/latest/post/transferInstruments#responses-200-id) or a bank account.  - **card**: A transfer involving a third-party card.  - **internal**: A transfer between [balance accounts](https://docs.adyen.com/api-explorer/balanceplatform/latest/post/balanceAccounts#responses-200-id) within your platform.  - **issuedCard**: A transfer initiated by an Adyen-issued card.  - **platformPayment**: Funds movements related to payments that are acquired for your users.  - **topUp**: An incoming transfer initiated by your user to top up their balance account.
+    * The category of the transfer.  Possible values:   - **bank**: A transfer involving a [transfer instrument](https://docs.adyen.com/api-explorer/legalentity/latest/post/transferInstruments#responses-200-id) or a bank account.  - **card**: A transfer involving a third-party card.  - **grants**: A transfer related to a capital grant, such as a disbursement or a repayment.  - **interest**: A transfer that settles accrued [interest](https://docs.adyen.com/business-accounts/earn-returns) on a business account.  - **internal**: A transfer between [balance accounts](https://docs.adyen.com/api-explorer/balanceplatform/latest/post/balanceAccounts#responses-200-id) within your platform.  - **issuedCard**: A transfer initiated by an Adyen-issued card.  - **platformPayment**: Funds movements related to payments that are acquired for your users.  - **topUp**: An incoming transfer initiated by your user to top up their balance account.
     */
     "category": TransferData.CategoryEnum;
     "categoryData"?: TransferDataCategoryData | null;
@@ -323,6 +323,8 @@ export namespace TransferData {
     export enum CategoryEnum {
         Bank = 'bank',
         Card = 'card',
+        Grants = 'grants',
+        Interest = 'interest',
         Internal = 'internal',
         IssuedCard = 'issuedCard',
         PlatformPayment = 'platformPayment',
@@ -420,6 +422,10 @@ export namespace TransferData {
         WithdrawalCountExceeded = 'withdrawalCountExceeded'
     }
     export enum StatusEnum {
+        AdviceAuthAdjustmentAuthorised = 'adviceAuthAdjustmentAuthorised',
+        AdviceAuthAdjustmentRefused = 'adviceAuthAdjustmentRefused',
+        AdviceAuthorised = 'adviceAuthorised',
+        AdviceRefused = 'adviceRefused',
         ApprovalPending = 'approvalPending',
         AtmWithdrawal = 'atmWithdrawal',
         AtmWithdrawalReversalPending = 'atmWithdrawalReversalPending',
@@ -486,6 +492,7 @@ export namespace TransferData {
         ReserveAdjustment = 'reserveAdjustment',
         ReserveAdjustmentPending = 'reserveAdjustmentPending',
         Returned = 'returned',
+        ReversalReceived = 'reversalReceived',
         Reversed = 'reversed',
         SecondChargeback = 'secondChargeback',
         SecondChargebackPending = 'secondChargebackPending',
@@ -529,6 +536,9 @@ export namespace TransferData {
         InstallmentReversal = 'installmentReversal',
         BalanceAdjustment = 'balanceAdjustment',
         BalanceRollover = 'balanceRollover',
-        BalanceMigration = 'balanceMigration'
+        BalanceMigration = 'balanceMigration',
+        InterestPayout = 'interestPayout',
+        FxSell = 'fxSell',
+        FxBuy = 'fxBuy'
     }
 }
