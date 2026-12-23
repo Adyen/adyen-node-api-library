@@ -678,9 +678,9 @@ describe("Balance Platform", (): void => {
         });
 
         it("should support POST /transactionRules with a bypass rule that overrides another rule", async (): Promise<void> => {
-            let requestBody: any;
+            let requestBody: Types.balancePlatform.TransactionRuleInfo | undefined;
             scope.post("/transactionRules", (body) => {
-                requestBody = body;
+                requestBody = body as Types.balancePlatform.TransactionRuleInfo;
                 return true;
             }).reply(200, {
                 "description": "Bypass the MCC block for this card",
@@ -719,8 +719,8 @@ describe("Balance Platform", (): void => {
 
             const response: Types.balancePlatform.TransactionRule = await balancePlatformService.TransactionRulesApi.createTransactionRule(request);
 
-            expect(requestBody.overridesRule).toBe("TR00000000000000000000000001");
-            expect(requestBody.type).toBe("bypass");
+            expect(requestBody!.overridesRule).toBe("TR00000000000000000000000001");
+            expect(requestBody!.type).toBe(Types.balancePlatform.TransactionRuleInfo.TypeEnum.Bypass);
             expect(response.overridesRule).toBe("TR00000000000000000000000001");
             expect(response.type).toBe(Types.balancePlatform.TransactionRule.TypeEnum.Bypass);
         });
