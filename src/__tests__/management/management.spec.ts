@@ -201,6 +201,295 @@ describe("Management", (): void => {
         expect(scope.isDone()).toBe(true);
     });
 
+    describe("Additional payment methods", () => {
+        test.each(["ancv", "boncard", "ebt", "pix", "canadianPayByBank", "carnet", "alipayPlus", "cashapp", "directDebitAu", "wero"] as const)(
+            "creates %s with its exact wire fields", async name => {
+                const expected = responses.paymentMethodSetupBodies[name];
+                const responseBody = { ...responses.paymentMethodWithAdditions, type: expected.type };
+                const requestScope = jsonScope().post("/merchants/merchant%2F1/paymentMethodSettings", expected)
+                    .reply(200, responseBody);
+
+                const response = await managementService.PaymentMethodsMerchantLevelApi.requestPaymentMethod(
+                    "merchant/1", requests.additionalPaymentMethodSetups[name]);
+
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.PaymentMethod);
+                expect(response).toEqual(responseBody);
+                expect(response.associatedPaymentMethods?.[0]).toBeInstanceOf(management.AssociatedPaymentMethod);
+                expect(requestScope.isDone()).toBe(true);
+            }
+        );
+
+        test.each(["boncard", "cashapp", "ebt", "canadianPayByBank"] as const)(
+            "updates %s with its exact wire fields", async name => {
+                const requestScope = jsonScope().patch("/merchants/merchant%2F1/paymentMethodSettings/payment%2F1",
+                    responses.paymentMethodUpdateBodies[name]).reply(200, responses.paymentMethodWithAdditions);
+
+                const response = await managementService.PaymentMethodsMerchantLevelApi.updatePaymentMethod(
+                    "merchant/1", "payment/1", requests.additionalPaymentMethodUpdates[name]);
+
+                expect(response).toBeTruthy();
+                expect(response).toEqual(responses.paymentMethodWithAdditions);
+                expect(requestScope.isDone()).toBe(true);
+            }
+        );
+
+        test("retrieves new response structures and associated payment methods", async () => {
+            const requestScope = jsonScope().get("/merchants/merchant%2F1/paymentMethodSettings/payment%2F1")
+                .reply(200, responses.paymentMethodWithAdditions);
+            const response = await managementService.PaymentMethodsMerchantLevelApi.getPaymentMethodDetails("merchant/1", "payment/1");
+            expect(response).toBeTruthy();
+            expect(response).toEqual(responses.paymentMethodWithAdditions);
+            expect(response.pix?.allowPayByBank).toBe(false);
+            expect(response.associatedPaymentMethods?.[0].enabled).toBe(false);
+            expect(requestScope.isDone()).toBe(true);
+        });
+
+        test("lists new payment methods and all eight added error-type values", async () => {
+            const requestScope = jsonScope().get("/merchants/merchant%2F1/paymentMethodSettings")
+                .query({ pageSize: 10, pageNumber: 2 }).reply(200, responses.paymentMethodsWithAdditions);
+            const response = await managementService.PaymentMethodsMerchantLevelApi.getAllPaymentMethods(
+                "merchant/1", undefined, undefined, 10, 2);
+            expect(response).toBeTruthy();
+            expect(response).toEqual(responses.paymentMethodsWithAdditions);
+            expect(response.data?.[0]).toBeInstanceOf(management.PaymentMethod);
+            expect(requestScope.isDone()).toBe(true);
+        });
+    });
+
+    describe("Client certificates", () => {
+        test("generates a certificate with the CSR body and returns its chain", async () => {
+            const requestScope = jsonScope().post("/companies/company%2F1/clientCertificates", {
+                apiCredential: "credential-1", certificateSigningRequest: "TEST-ONLY-CERTIFICATE-SIGNING-REQUEST"
+            }).reply(201, responses.clientCertificate);
+            const response = await managementService.ClientCertificatesCompanyLevelApi.generateClientCertificate(
+                "company/1", requests.clientCertificateRequest);
+            expect(response).toBeTruthy();
+            expect(response).toBeInstanceOf(management.ClientCertificateWithChain);
+            expect(response).toEqual(responses.clientCertificate);
+            expect(requestScope.isDone()).toBe(true);
+        });
+
+        test.each([responses.certificateSearchResponse, { data: [] }])("lists certificates: %j", async body => {
+            const requestScope = jsonScope().get("/companies/company%2F1/clientCertificates")
+                .query({}).reply(200, body);
+            const response = await managementService.ClientCertificatesCompanyLevelApi.listClientCertificates("company/1");
+            expect(response).toBeTruthy();
+            expect(response).toBeInstanceOf(management.CertificateSearchResponse);
+            expect(response).toEqual(body);
+            if (response.data.length) expect(response.data[0]).toBeInstanceOf(management.ClientCertificateWithChain);
+            expect(requestScope.isDone()).toBe(true);
+        });
+
+        test("preserves an RFC-7807 error as an HttpClientException", async () => {
+            const requestScope = jsonScope().post("/companies/company%2F1/clientCertificates")
+                .reply(422, responses.defaultErrorResponse);
+            await expect(managementService.ClientCertificatesCompanyLevelApi.generateClientCertificate(
+                "company/1", requests.clientCertificateRequest)).rejects.toMatchObject({
+                name: "HttpClientException", statusCode: 422, responseBody: JSON.stringify(responses.defaultErrorResponse)
+            });
+            expect(requestScope.isDone()).toBe(true);
+        });
+    });
+
+    describe("Terminal themes", () => {
+        const ownerId = "owner/1";
+        const themeId = "theme/1";
+        const themeScopes = [
+            { level: "company", path: "/companies/owner%2F1/terminalThemes", getApi: () => {
+                const api = managementService.TerminalThemesCompanyLevelApi;
+                return {
+                    create: api.createTerminalThemeForCompany.bind(api), get: api.getTerminalThemeByIdForCompany.bind(api),
+                    list: api.listTerminalThemesForCompany.bind(api), update: api.updateTerminalThemeForCompany.bind(api),
+                    remove: api.deleteTerminalThemeForCompany.bind(api), apply: api.applyTerminalThemeForCompany.bind(api),
+                    unapply: api.unapplyTerminalThemeForCompany.bind(api), addAsset: api.addTerminalThemeAssetForCompany.bind(api),
+                    replaceAsset: api.editTerminalThemeAssetForCompany.bind(api), removeAsset: api.deleteTerminalThemeAssetForCompany.bind(api)
+                };
+            } },
+            { level: "merchant", path: "/merchants/owner%2F1/terminalThemes", getApi: () => {
+                const api = managementService.TerminalThemesMerchantLevelApi;
+                return {
+                    create: api.createTerminalThemeForMerchant.bind(api), get: api.getTerminalThemeByIdForMerchant.bind(api),
+                    list: api.listTerminalThemesForMerchant.bind(api), update: api.updateTerminalThemeForMerchant.bind(api),
+                    remove: api.deleteTerminalThemeForMerchant.bind(api), apply: api.applyTerminalThemeForMerchant.bind(api),
+                    unapply: api.unapplyTerminalThemeForMerchant.bind(api), addAsset: api.addTerminalThemeAssetForMerchant.bind(api),
+                    replaceAsset: api.editTerminalThemeAssetForMerchant.bind(api), removeAsset: api.deleteTerminalThemeAssetForMerchant.bind(api)
+                };
+            } }
+        ];
+
+        describe.each(themeScopes)("$level level", ({ path, getApi }) => {
+            const themePath = `${path}/theme%2F1`;
+
+            test("creates a theme", async () => {
+                const requestScope = jsonScope().post(path, { mode: "dark", name: "Night theme" })
+                    .reply(201, responses.createThemeResponse);
+                const response = await getApi().create(ownerId, requests.createThemeRequest);
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.CreateThemeResponse);
+                expect(response).toEqual(responses.createThemeResponse);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("retrieves a theme with concrete nested assets", async () => {
+                const requestScope = jsonScope().get(themePath).reply(200, responses.themeWithAssets);
+                const response = await getApi().get(ownerId, themeId);
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.ThemeWithAssetDetails);
+                expect(response.assets[0]).toBeInstanceOf(management.ThemeAsset);
+                expect(response).toEqual(responses.themeWithAssets);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("lists themes with pagination and an escaped search term", async () => {
+                const requestScope = jsonScope().get(path).query({ pageSize: 3, page: 2, search: "Night & light" })
+                    .reply(200, responses.listThemesResponse);
+                const response = await getApi().list(ownerId, 3, 2, "Night & light");
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.ListThemesResponse);
+                expect(response.data[0]).toBeInstanceOf(management.ThemeSummary);
+                expect(response).toEqual(responses.listThemesResponse);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("omits absent list filters and preserves an empty last page", async () => {
+                const requestScope = jsonScope().get(path).query({}).reply(200, { data: [], hasNextPage: false });
+                const response = await getApi().list(ownerId);
+                expect(response).toBeTruthy();
+                expect(response).toEqual({ data: [], hasNextPage: false });
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("updates mode and retains an empty name", async () => {
+                const requestScope = jsonScope().patch(themePath, { mode: "light", name: "" })
+                    .reply(200, responses.updateThemeResponse);
+                const response = await getApi().update(ownerId, themeId, requests.themeUpdateRequest);
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.UpdateThemeResponse);
+                expect(response).toEqual(responses.updateThemeResponse);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test.each(["Renamed theme", null, undefined])("serializes an update name of %j", async name => {
+                const requestScope = jsonScope().patch(themePath, name === undefined ? {} : { name })
+                    .reply(200, responses.updateThemeResponse);
+                const response = await getApi().update(ownerId, themeId, { name });
+                expect(response).toEqual(responses.updateThemeResponse);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("deletes a theme without a body", async () => {
+                const requestScope = jsonScope().delete(themePath, "").reply(204);
+                await expect(getApi().remove(ownerId, themeId)).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("applies a theme without a body", async () => {
+                const requestScope = jsonScope().post(`${themePath}/apply`, "").reply(200);
+                await expect(getApi().apply(ownerId, themeId)).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("unapplies a theme without a body", async () => {
+                const requestScope = jsonScope().post(`${path}/unapply`, "").reply(200);
+                await expect(getApi().unapply(ownerId)).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("deletes the asset selected by type and model", async () => {
+                const requestScope = jsonScope().delete(`${themePath}/assets`, "")
+                    .query({ type: "homeScreen", model: "AMS1" }).reply(204);
+                await expect(getApi().removeAsset(ownerId, themeId, "homeScreen", "AMS1")).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test.each(["addAsset", "replaceAsset"] as const)("%s sends unchanged binary multipart data", async operation => {
+                const fileBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0xff, 0x80]);
+                let requestBody = Buffer.alloc(0);
+                let contentType = "";
+                let contentLength = "";
+                const uploadPath = `${themePath}/assets${operation === "replaceAsset" ? "/replace" : ""}`;
+                const requestScope = nock("https://management-test.adyen.com/v3", {
+                    reqheaders: { "x-api-key": client.config.apiKey as string, "x-custom-header": "theme-upload" }
+                }).post(uploadPath, body => {
+                    // Nock represents non-UTF-8 request buffers as hex strings.
+                    requestBody = Buffer.isBuffer(body) ? body : Buffer.from(body, /^[0-9a-f]+$/i.test(body) ? "hex" : "utf8");
+                    return true;
+                }).query({ type: "homeScreen", model: "AMS1" }).reply(function () {
+                    contentType = String(this.req.headers["content-type"]);
+                    contentLength = String(this.req.headers["content-length"]);
+                    return [operation === "addAsset" ? 201 : 200, responses.themeAsset];
+                });
+
+                const response = await getApi()[operation](ownerId, themeId, { data: fileBytes, name: "theme.png" },
+                    "homeScreen", "AMS1", { headers: { "X-Custom-Header": "theme-upload" } });
+
+                expect(response).toBeTruthy();
+                expect(response).toBeInstanceOf(management.ThemeAsset);
+                expect(response).toEqual(responses.themeAsset);
+                expect(contentType).toMatch(/^multipart\/form-data; boundary=/);
+                expect(Number(contentLength)).toBe(requestBody.length);
+                const boundary = contentType.match(/boundary=(.+)$/)?.[1];
+                expect(boundary).toBeDefined();
+                expect(requestBody.includes(Buffer.from(`--${boundary}\r\n`))).toBe(true);
+                expect(requestBody.includes(Buffer.from("name=\"file\"; filename=\"theme.png\""))).toBe(true);
+                const start = requestBody.indexOf(Buffer.from("\r\n\r\n")) + 4;
+                const end = requestBody.indexOf(Buffer.from(`\r\n--${boundary}--`), start);
+                expect(end).toBeGreaterThan(start);
+                expect(requestBody.subarray(start, end)).toEqual(fileBytes);
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test.each(["addAsset", "replaceAsset"] as const)("%s rejects missing and null files", async operation => {
+                for (const file of [undefined, null]) {
+                    // @ts-expect-error Exercise JavaScript callers that violate the required-file signature.
+                    const response = getApi()[operation](ownerId, themeId, file, "homeScreen", "AMS1");
+                    await expect(response).rejects.toThrow("Required parameter file was null or undefined");
+                }
+                expect(nock.isDone()).toBe(true);
+            });
+
+            test("preserves HTTP error status and response data", async () => {
+                const requestScope = jsonScope().get(themePath).reply(422, responses.defaultErrorResponse);
+                await expect(getApi().get(ownerId, themeId)).rejects.toMatchObject({
+                    name: "HttpClientException", statusCode: 422, responseBody: JSON.stringify(responses.defaultErrorResponse)
+                });
+                expect(requestScope.isDone()).toBe(true);
+            });
+        });
+
+        describe.each([
+            { level: "store", path: "/stores/owner%2F1/terminalThemes", getApi: () => {
+                const api = managementService.TerminalThemesStoreLevelApi;
+                return { apply: api.applyTerminalThemeForStore.bind(api), unapply: api.unapplyTerminalThemeForStore.bind(api) };
+            } },
+            { level: "terminal", path: "/terminals/owner%2F1/terminalThemes", getApi: () => {
+                const api = managementService.TerminalThemesTerminalLevelApi;
+                return { apply: api.applyTerminalThemeForTerminal.bind(api), unapply: api.unapplyTerminalThemeForTerminal.bind(api) };
+            } }
+        ])("$level level", ({ path, getApi }) => {
+            test("applies a theme without a body", async () => {
+                const requestScope = jsonScope().post(`${path}/theme%2F1/apply`, "").reply(200);
+                await expect(getApi().apply(ownerId, themeId)).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("unapplies a theme without a body", async () => {
+                const requestScope = jsonScope().post(`${path}/unapply`, "").reply(200);
+                await expect(getApi().unapply(ownerId)).resolves.toBeUndefined();
+                expect(requestScope.isDone()).toBe(true);
+            });
+
+            test("preserves HTTP error status and response data", async () => {
+                const requestScope = jsonScope().post(`${path}/theme%2F1/apply`, "").reply(422, responses.defaultErrorResponse);
+                await expect(getApi().apply(ownerId, themeId)).rejects.toMatchObject({
+                    name: "HttpClientException", statusCode: 422, responseBody: JSON.stringify(responses.defaultErrorResponse)
+                });
+                expect(requestScope.isDone()).toBe(true);
+            });
+        });
+    });
+
     describe("MerchantAccount", (): void => {
         it("should support GET /merchants", async (): Promise<void> => {
             scope.get("/merchants?pageNumber=1&pageSize=1")

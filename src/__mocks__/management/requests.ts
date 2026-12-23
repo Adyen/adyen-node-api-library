@@ -377,3 +377,43 @@ export const testWebhookRequest = {
     },
     "types": ["string"]
 };
+
+export const additionalPaymentMethodSetups = {
+    ancv: { type: management.PaymentMethodSetupInfo.TypeEnum.Ancv, ancv: { shopId: "shop-1" } },
+    boncard: { type: management.PaymentMethodSetupInfo.TypeEnum.Boncard, boncard: { terminalId: "terminal-1" } },
+    ebt: { type: management.PaymentMethodSetupInfo.TypeEnum.Ebt, ebt: { fnaNumber: "1234567" } },
+    pix: { type: management.PaymentMethodSetupInfo.TypeEnum.Pix, pix: { allowPayByBank: false, allowRecurring: true } },
+    canadianPayByBank: { type: management.PaymentMethodSetupInfo.TypeEnum.PaybybankPlaidCa,
+        paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Test store" } } },
+    carnet: { type: management.PaymentMethodSetupInfo.TypeEnum.Carnet,
+        carnet: { addMccAcronym: false, transactionDescription: { doingBusinessAsName: "Test store" } } },
+    alipayPlus: { type: management.PaymentMethodSetupInfo.TypeEnum.AlipayPlusTruemoney,
+        alipayPlus: { branchName: "Test branch", merchantMobileAppName: "", productServiceDescription: "Books",
+            settlementCurrencyCode: "THB" } },
+    cashapp: { type: management.PaymentMethodSetupInfo.TypeEnum.Cashapp },
+    directDebitAu: { type: management.PaymentMethodSetupInfo.TypeEnum.DirectdebitAu },
+    wero: { type: management.PaymentMethodSetupInfo.TypeEnum.Wero }
+} satisfies Record<string, management.PaymentMethodSetupInfo>;
+
+export const additionalPaymentMethodUpdates = {
+    boncard: { boncard: { terminalId: "terminal-2" } },
+    cashapp: { cashapp: { logoUrl: "https://example.com/logo.png", merchantName: "" } },
+    ebt: { ebt: { fnaNumber: "7654321" } },
+    canadianPayByBank: { paybybank_plaid_ca: { transactionDescription: { doingBusinessAsName: "Updated store" } } }
+} satisfies Record<string, management.UpdatePaymentMethodInfo>;
+
+// Inert strings for SDK mapping tests, not a real CSR or certificate.
+export const clientCertificateRequest: management.ClientCertificateRequest = {
+    apiCredential: "credential-1",
+    certificateSigningRequest: "TEST-ONLY-CERTIFICATE-SIGNING-REQUEST"
+};
+
+export const createThemeRequest: management.CreateThemeRequest = {
+    mode: management.ThemeMode.Dark,
+    name: "Night theme"
+};
+
+export const themeUpdateRequest: management.ThemeUpdateRequest = {
+    mode: management.ThemeUpdateRequest.ModeEnum.Light,
+    name: ""
+};

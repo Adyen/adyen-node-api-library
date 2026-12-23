@@ -21,6 +21,8 @@ import { AllowedOriginsResponse } from "./allowedOriginsResponse";
 import { AmexInfo } from "./amexInfo";
 import { AmexResponseInfo } from "./amexResponseInfo";
 import { Amount } from "./amount";
+import { AncvInfo } from "./ancvInfo";
+import { AncvResponseInfo } from "./ancvResponseInfo";
 import { AndroidApp } from "./androidApp";
 import { AndroidAppError } from "./androidAppError";
 import { AndroidAppsResponse } from "./androidAppsResponse";
@@ -30,18 +32,27 @@ import { ApiCredential } from "./apiCredential";
 import { ApiCredentialLinks } from "./apiCredentialLinks";
 import { ApplePayInfo } from "./applePayInfo";
 import { ApplePayResponseInfo } from "./applePayResponseInfo";
+import { AssociatedPaymentMethod } from "./associatedPaymentMethod";
 import { BcmcInfo } from "./bcmcInfo";
 import { BcmcResponseInfo } from "./bcmcResponseInfo";
 import { BcmcUpdateInfo } from "./bcmcUpdateInfo";
 import { BillingEntitiesResponse } from "./billingEntitiesResponse";
 import { BillingEntity } from "./billingEntity";
+import { BoncardInfo } from "./boncardInfo";
+import { BoncardResponseInfo } from "./boncardResponseInfo";
+import { BoncardUpdateInfo } from "./boncardUpdateInfo";
 import { CardholderReceipt } from "./cardholderReceipt";
+import { CarnetInfo } from "./carnetInfo";
 import { CarnetResponseInfo } from "./carnetResponseInfo";
 import { CartesBancairesInfo } from "./cartesBancairesInfo";
 import { CartesBancairesResponseInfo } from "./cartesBancairesResponseInfo";
 import { CartesBancairesUpdateInfo } from "./cartesBancairesUpdateInfo";
+import { CashAppUpdateInfo } from "./cashAppUpdateInfo";
+import { CertificateSearchResponse } from "./certificateSearchResponse";
 import { ClearpayInfo } from "./clearpayInfo";
 import { ClearpayResponseInfo } from "./clearpayResponseInfo";
+import { ClientCertificateRequest } from "./clientCertificateRequest";
+import { ClientCertificateWithChain } from "./clientCertificateWithChain";
 import { Commission } from "./commission";
 import { Company } from "./company";
 import { CompanyApiCredential } from "./companyApiCredential";
@@ -62,16 +73,22 @@ import { CreateMerchantRequest } from "./createMerchantRequest";
 import { CreateMerchantResponse } from "./createMerchantResponse";
 import { CreateMerchantUserRequest } from "./createMerchantUserRequest";
 import { CreateMerchantWebhookRequest } from "./createMerchantWebhookRequest";
+import { CreateThemeRequest } from "./createThemeRequest";
+import { CreateThemeResponse } from "./createThemeResponse";
 import { CreateUserResponse } from "./createUserResponse";
 import { CupResponseInfo } from "./cupResponseInfo";
 import { Currency } from "./currency";
 import { CustomNotification } from "./customNotification";
 import { DataCenter } from "./dataCenter";
 import { Dcc } from "./dcc";
+import { DefaultErrorResponseEntity } from "./defaultErrorResponseEntity";
 import { DinersInfo } from "./dinersInfo";
 import { DinersResponseInfo } from "./dinersResponseInfo";
 import { DiscoverResponseInfo } from "./discoverResponseInfo";
 import { EFTDirectDebitCAResponseInfo } from "./eFTDirectDebitCAResponseInfo";
+import { EbtInfo } from "./ebtInfo";
+import { EbtResponseInfo } from "./ebtResponseInfo";
+import { EbtUpdateInfo } from "./ebtUpdateInfo";
 import { EftPosAustraliaResponseInfo } from "./eftPosAustraliaResponseInfo";
 import { EventUrl } from "./eventUrl";
 import { ExternalTerminalAction } from "./externalTerminalAction";
@@ -115,6 +132,7 @@ import { ListMerchantResponse } from "./listMerchantResponse";
 import { ListMerchantUsersResponse } from "./listMerchantUsersResponse";
 import { ListStoresResponse } from "./listStoresResponse";
 import { ListTerminalsResponse } from "./listTerminalsResponse";
+import { ListThemesResponse } from "./listThemesResponse";
 import { ListWebhooksResponse } from "./listWebhooksResponse";
 import { LocalShopperStatement } from "./localShopperStatement";
 import { LocalStoreName } from "./localStoreName";
@@ -163,6 +181,8 @@ import { PaymentMethodSetupInfo } from "./paymentMethodSetupInfo";
 import { PayoutSettings } from "./payoutSettings";
 import { PayoutSettingsRequest } from "./payoutSettingsRequest";
 import { PayoutSettingsResponse } from "./payoutSettingsResponse";
+import { PixInfo } from "./pixInfo";
+import { PixResponseInfo } from "./pixResponseInfo";
 import { Profile } from "./profile";
 import { PulseInfo } from "./pulseInfo";
 import { PulseResponseInfo } from "./pulseResponseInfo";
@@ -235,6 +255,10 @@ import { TestCompanyWebhookRequest } from "./testCompanyWebhookRequest";
 import { TestOutput } from "./testOutput";
 import { TestWebhookRequest } from "./testWebhookRequest";
 import { TestWebhookResponse } from "./testWebhookResponse";
+import { ThemeAsset } from "./themeAsset";
+import { ThemeSummary } from "./themeSummary";
+import { ThemeUpdateRequest } from "./themeUpdateRequest";
+import { ThemeWithAssetDetails } from "./themeWithAssetDetails";
 import { TicketInfo } from "./ticketInfo";
 import { TicketResponseInfo } from "./ticketResponseInfo";
 import { Timeouts } from "./timeouts";
@@ -258,6 +282,7 @@ import { UpdateSplitConfigurationLogicRequest } from "./updateSplitConfiguration
 import { UpdateSplitConfigurationRequest } from "./updateSplitConfigurationRequest";
 import { UpdateSplitConfigurationRuleRequest } from "./updateSplitConfigurationRuleRequest";
 import { UpdateStoreRequest } from "./updateStoreRequest";
+import { UpdateThemeResponse } from "./updateThemeResponse";
 import { UploadAndroidAppResponse } from "./uploadAndroidAppResponse";
 import { UploadAndroidCertificateResponse } from "./uploadAndroidCertificateResponse";
 import { Url } from "./url";
@@ -351,6 +376,8 @@ let enumsMap: Set<string> = new Set<string>([
     "Store.StatusEnum",
     "TerminalAssignment.StatusEnum",
     "TerminalConnectivityCellular.StatusEnum",
+    "ThemeMode",
+    "ThemeUpdateRequest.ModeEnum",
     "TransactionDescriptionInfo.TypeEnum",
     "TransactionDescriptionResponseInfo.TypeEnum",
     "UninstallAndroidAppDetails.TypeEnum",
@@ -408,6 +435,8 @@ let typeMap: {[index: string]: any} = {
     "AmexInfo": AmexInfo,
     "AmexResponseInfo": AmexResponseInfo,
     "Amount": Amount,
+    "AncvInfo": AncvInfo,
+    "AncvResponseInfo": AncvResponseInfo,
     "AndroidApp": AndroidApp,
     "AndroidAppError": AndroidAppError,
     "AndroidAppsResponse": AndroidAppsResponse,
@@ -417,18 +446,27 @@ let typeMap: {[index: string]: any} = {
     "ApiCredentialLinks": ApiCredentialLinks,
     "ApplePayInfo": ApplePayInfo,
     "ApplePayResponseInfo": ApplePayResponseInfo,
+    "AssociatedPaymentMethod": AssociatedPaymentMethod,
     "BcmcInfo": BcmcInfo,
     "BcmcResponseInfo": BcmcResponseInfo,
     "BcmcUpdateInfo": BcmcUpdateInfo,
     "BillingEntitiesResponse": BillingEntitiesResponse,
     "BillingEntity": BillingEntity,
+    "BoncardInfo": BoncardInfo,
+    "BoncardResponseInfo": BoncardResponseInfo,
+    "BoncardUpdateInfo": BoncardUpdateInfo,
     "CardholderReceipt": CardholderReceipt,
+    "CarnetInfo": CarnetInfo,
     "CarnetResponseInfo": CarnetResponseInfo,
     "CartesBancairesInfo": CartesBancairesInfo,
     "CartesBancairesResponseInfo": CartesBancairesResponseInfo,
     "CartesBancairesUpdateInfo": CartesBancairesUpdateInfo,
+    "CashAppUpdateInfo": CashAppUpdateInfo,
+    "CertificateSearchResponse": CertificateSearchResponse,
     "ClearpayInfo": ClearpayInfo,
     "ClearpayResponseInfo": ClearpayResponseInfo,
+    "ClientCertificateRequest": ClientCertificateRequest,
+    "ClientCertificateWithChain": ClientCertificateWithChain,
     "Commission": Commission,
     "Company": Company,
     "CompanyApiCredential": CompanyApiCredential,
@@ -449,16 +487,22 @@ let typeMap: {[index: string]: any} = {
     "CreateMerchantResponse": CreateMerchantResponse,
     "CreateMerchantUserRequest": CreateMerchantUserRequest,
     "CreateMerchantWebhookRequest": CreateMerchantWebhookRequest,
+    "CreateThemeRequest": CreateThemeRequest,
+    "CreateThemeResponse": CreateThemeResponse,
     "CreateUserResponse": CreateUserResponse,
     "CupResponseInfo": CupResponseInfo,
     "Currency": Currency,
     "CustomNotification": CustomNotification,
     "DataCenter": DataCenter,
     "Dcc": Dcc,
+    "DefaultErrorResponseEntity": DefaultErrorResponseEntity,
     "DinersInfo": DinersInfo,
     "DinersResponseInfo": DinersResponseInfo,
     "DiscoverResponseInfo": DiscoverResponseInfo,
     "EFTDirectDebitCAResponseInfo": EFTDirectDebitCAResponseInfo,
+    "EbtInfo": EbtInfo,
+    "EbtResponseInfo": EbtResponseInfo,
+    "EbtUpdateInfo": EbtUpdateInfo,
     "EftPosAustraliaResponseInfo": EftPosAustraliaResponseInfo,
     "EventUrl": EventUrl,
     "ExternalTerminalAction": ExternalTerminalAction,
@@ -502,6 +546,7 @@ let typeMap: {[index: string]: any} = {
     "ListMerchantUsersResponse": ListMerchantUsersResponse,
     "ListStoresResponse": ListStoresResponse,
     "ListTerminalsResponse": ListTerminalsResponse,
+    "ListThemesResponse": ListThemesResponse,
     "ListWebhooksResponse": ListWebhooksResponse,
     "LocalShopperStatement": LocalShopperStatement,
     "LocalStoreName": LocalStoreName,
@@ -550,6 +595,8 @@ let typeMap: {[index: string]: any} = {
     "PayoutSettings": PayoutSettings,
     "PayoutSettingsRequest": PayoutSettingsRequest,
     "PayoutSettingsResponse": PayoutSettingsResponse,
+    "PixInfo": PixInfo,
+    "PixResponseInfo": PixResponseInfo,
     "Profile": Profile,
     "PulseInfo": PulseInfo,
     "PulseResponseInfo": PulseResponseInfo,
@@ -622,6 +669,10 @@ let typeMap: {[index: string]: any} = {
     "TestOutput": TestOutput,
     "TestWebhookRequest": TestWebhookRequest,
     "TestWebhookResponse": TestWebhookResponse,
+    "ThemeAsset": ThemeAsset,
+    "ThemeSummary": ThemeSummary,
+    "ThemeUpdateRequest": ThemeUpdateRequest,
+    "ThemeWithAssetDetails": ThemeWithAssetDetails,
     "TicketInfo": TicketInfo,
     "TicketResponseInfo": TicketResponseInfo,
     "Timeouts": Timeouts,
@@ -645,6 +696,7 @@ let typeMap: {[index: string]: any} = {
     "UpdateSplitConfigurationRequest": UpdateSplitConfigurationRequest,
     "UpdateSplitConfigurationRuleRequest": UpdateSplitConfigurationRuleRequest,
     "UpdateStoreRequest": UpdateStoreRequest,
+    "UpdateThemeResponse": UpdateThemeResponse,
     "UploadAndroidAppResponse": UploadAndroidAppResponse,
     "UploadAndroidCertificateResponse": UploadAndroidCertificateResponse,
     "Url": Url,
