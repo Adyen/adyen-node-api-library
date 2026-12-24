@@ -290,6 +290,7 @@ let primitives = [
 
 let enumsMap: Set<string> = new Set<string>([
     "AccelInfo.ProcessingTypeEnum",
+    "AccelResponseInfo.NetworkProcessingModeEnum",
     "AccelResponseInfo.ProcessingTypeEnum",
     "AmexInfo.ServiceLevelEnum",
     "AndroidApp.StatusEnum",
@@ -313,6 +314,7 @@ let enumsMap: Set<string> = new Set<string>([
     "LocalizedInformationLocalizedAddressInner.ScriptEnum",
     "Notification.CategoryEnum",
     "NyceInfo.ProcessingTypeEnum",
+    "NyceResponseInfo.NetworkProcessingModeEnum",
     "NyceResponseInfo.ProcessingTypeEnum",
     "PayAtTable.AuthenticationMethodEnum",
     "PayAtTable.PaymentInstrumentEnum",
@@ -323,6 +325,7 @@ let enumsMap: Set<string> = new Set<string>([
     "PayoutSettings.PriorityEnum",
     "PayoutSettings.VerificationStatusEnum",
     "PulseInfo.ProcessingTypeEnum",
+    "PulseResponseInfo.NetworkProcessingModeEnum",
     "PulseResponseInfo.ProcessingTypeEnum",
     "ReceiptOptions.HeaderLine1FormatEnum",
     "ReceiptOptions.HeaderLine2FormatEnum",
@@ -347,6 +350,7 @@ let enumsMap: Set<string> = new Set<string>([
     "SplitConfigurationRule.FundingSourceEnum",
     "SplitConfigurationRule.ShopperInteractionEnum",
     "StarInfo.ProcessingTypeEnum",
+    "StarResponseInfo.NetworkProcessingModeEnum",
     "StarResponseInfo.ProcessingTypeEnum",
     "Store.StatusEnum",
     "TerminalAssignment.StatusEnum",

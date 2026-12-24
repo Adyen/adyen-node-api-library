@@ -377,3 +377,12 @@ export const testWebhookRequest = {
     },
     "types": ["string"]
 };
+
+export const valuelinkPaymentMethod: management.PaymentMethodSetupInfo = {
+    type: management.PaymentMethodSetupInfo.TypeEnum.Valuelink,
+    valuelink: {
+        alternateMerchantNumber: "alternate-1",
+        authorisationMid: "value-mid",
+        pinSupport: management.ValuelinkInfo.PinSupportEnum.Pin
+    }
+};
