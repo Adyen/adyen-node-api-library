@@ -1,8 +1,8 @@
 {
   "service": "management",
   "project": "node",
-  "generatedAt": "2026-06-15T16:42:50Z",
-  "openapiCommitSha": "fe790646de44602c0531c3ebd57c966876c7a1c7",
-  "automationCommitSha": "6f06b47d0661f0891defe6b85461d2c367fbd284",
-  "libraryCommitSha": "f6a0015d5e5165d611fa7f39bc2e34dc36dbee9c"
+  "generatedAt": "2026-12-24T12:19:55Z",
+  "openapiCommitSha": "965853cf45cf708edab9147fd3b94d12ee73c88f",
+  "automationCommitSha": "3b8cb3c3374c6e675632329ea3392650c4ab5a35",
+  "libraryCommitSha": "a4aa5530a29361840357786294e7a0f82429a319"
 }
