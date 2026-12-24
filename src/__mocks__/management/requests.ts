@@ -417,3 +417,51 @@ export const themeUpdateRequest: management.ThemeUpdateRequest = {
     mode: management.ThemeUpdateRequest.ModeEnum.Light,
     name: ""
 };
+
+export const valuelinkPaymentMethod: management.PaymentMethodSetupInfo = {
+    type: management.PaymentMethodSetupInfo.TypeEnum.Valuelink,
+    valuelink: {
+        alternateMerchantNumber: "alternate-1",
+        authorisationMid: "value-mid",
+        pinSupport: management.ValuelinkInfo.PinSupportEnum.Pin
+    }
+};
+
+
+export const donationCampaignRequest: management.DonationCampaignRequest = {
+    accountHolderIds: ["holder/1"], name: "Test campaign", nonprofitCauseId: "cause/1",
+    inPerson: {
+        defaultAmount: { amounts: [100, 200], currencyCode: "EUR" },
+        displayTextField: management.DisplayTextField.CauseName,
+        donationFlow: management.DonationFlow.TwoStep,
+        donationType: management.DonationType.FixedAmounts,
+        merchantAccounts: ["merchant-1"], presentCardTimeoutMs: 5000, promptTimeoutMs: 15000,
+        storeIds: ["store/1"]
+    },
+    online: {
+        defaultAmount: { amounts: [50, 100], currencyCode: "EUR" },
+        donationType: management.DonationType.FixedAmountsRoundup,
+        merchantAccounts: ["merchant-1"], storeIds: []
+    }
+};
+
+export const donationCampaignUpdate: management.DonationCampaignUpdate = {
+    accountHolderIds: [], name: "Updated campaign",
+    inPerson: {
+        defaultAmount: { amounts: [], currencyCode: "USD" },
+        displayTextField: management.DisplayTextField.NonprofitName,
+        donationFlow: management.DonationFlow.OneStep,
+        donationType: management.DonationType.Roundup,
+        merchantAccounts: [], presentCardTimeoutMs: 15000, promptTimeoutMs: 5000, storeIds: []
+    },
+    online: { defaultAmount: {}, donationType: management.DonationType.Roundup, merchantAccounts: [], storeIds: [] }
+};
+
+export const nullableDonationCampaignUpdate: management.DonationCampaignUpdate = {
+    accountHolderIds: null,
+    inPerson: { defaultAmount: null, donationType: null, merchantAccounts: null,
+        presentCardTimeoutMs: null, promptTimeoutMs: null, storeIds: null },
+    online: { defaultAmount: null, donationType: null, merchantAccounts: null, storeIds: null }
+};
+
+export const listNonprofitsRequest: management.ListNonprofitsRequest = { accountHolderIds: ["holder/1"] };
