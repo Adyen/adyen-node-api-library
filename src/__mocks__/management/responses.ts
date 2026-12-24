@@ -1686,3 +1686,105 @@ export const themeWithAssets = {
     assets: [themeAsset]
 };
 export const listThemesResponse = { data: [{ id: "theme/1", mode: "dark", name: "Night theme" }], hasNextPage: false };
+
+export const paymentMethodEmptyResponseInfos = {
+    id: "payment-1",
+    accel: {}, applePay: {}, nyce: {}, payme: {}, paypal: {}, payto: {}, pulse: {},
+    sodexo: {}, sofort: {}, star: {}, svs: {}, swish: {}, twint: {}, valuelink: {},
+    vipps: {}, wechatpay_pos: {}, wechatpay: {}
+};
+
+export const paymentMethodPopulatedResponseInfos = {
+    id: "payment-1",
+    accel: { processingType: "pos", networkProcessingMode: "auth" },
+    applePay: { domains: ["https://shop.example.test"] },
+    nyce: { processingType: "billpay", networkProcessingMode: "sale" },
+    payme: { displayName: "Test shop", logo: "TEST_LOGO", supportEmail: "support@example.test" },
+    paypal: { payerId: "TEST_PAYER", subject: "shop@example.test", directCapture: false },
+    payto: { merchantName: "Test shop", payToPurpose: "retail" },
+    pulse: { processingType: "ecom", networkProcessingMode: "auth" },
+    sodexo: { merchantContactPhone: "TEST_PHONE" },
+    sofort: { currencyCode: "EUR", logo: "TEST_LOGO" },
+    star: { processingType: "pos", networkProcessingMode: "sale" },
+    svs: { authorisationMid: "svs-mid", currencyCode: "EUR" },
+    swish: { swishNumber: "TEST_SWISH_NUMBER" },
+    twint: { logo: "TEST_LOGO" },
+    valuelink: { alternateMerchantNumber: "alternate-1", authorisationMid: "value-mid", pinSupport: "PIN" },
+    vipps: { logo: "TEST_LOGO" },
+    wechatpay_pos: { contactPersonName: "Test contact", email: "pos@example.test" },
+    wechatpay: { contactPersonName: "Test contact", email: "web@example.test" }
+};
+
+
+export const donationCampaignRequestBody = {
+    accountHolderIds: ["holder/1"], name: "Test campaign", nonprofitCauseId: "cause/1",
+    inPerson: {
+        defaultAmount: { amounts: [100, 200], currencyCode: "EUR" },
+        displayTextField: "causeName", donationFlow: "twoStep", donationType: "fixedAmounts",
+        merchantAccounts: ["merchant-1"], presentCardTimeoutMs: 5000, promptTimeoutMs: 15000,
+        storeIds: ["store/1"]
+    },
+    online: { defaultAmount: { amounts: [50, 100], currencyCode: "EUR" },
+        donationType: "fixedAmountsRoundup", merchantAccounts: ["merchant-1"], storeIds: [] }
+};
+
+export const donationCampaignUpdateBody = {
+    accountHolderIds: [], name: "Updated campaign",
+    inPerson: {
+        defaultAmount: { amounts: [], currencyCode: "USD" }, displayTextField: "nonprofitName",
+        donationFlow: "oneStep", donationType: "roundup", merchantAccounts: [],
+        presentCardTimeoutMs: 15000, promptTimeoutMs: 5000, storeIds: []
+    },
+    online: { defaultAmount: {}, donationType: "roundup", merchantAccounts: [], storeIds: [] }
+};
+
+export const nullableDonationCampaignUpdateBody = {
+    accountHolderIds: null,
+    inPerson: { defaultAmount: null, donationType: null, merchantAccounts: null,
+        presentCardTimeoutMs: null, promptTimeoutMs: null, storeIds: null },
+    online: { defaultAmount: null, donationType: null, merchantAccounts: null, storeIds: null }
+};
+
+export const donationCampaign = {
+    accountHolderIds: ["holder/1"], id: "campaign/1", name: "Test campaign", status: "active",
+    activatedAt: "2026-06-18T10:28:59.820Z", endedAt: "2026-06-19T11:30:00.000Z",
+    nonprofitCause: {
+        bannerUrl: "https://example.test/banner.png", causeId: "cause/1", description: "Test cause",
+        globalWebsiteUrl: "https://example.test", goals: ["unsdg_6"], logoUrl: "https://example.test/logo.png",
+        nonprofitName: "Test nonprofit", termsAndConditionsUrl: "https://example.test/terms"
+    },
+    inPerson: {
+        amounts: [{ amounts: [100, 200], currencyCode: "EUR" }], defaultCurrency: "EUR",
+        displayTextField: "causeName", donationFlow: "twoStep", donationType: "fixedAmounts",
+        merchantAccounts: ["merchant-1"], presentCardTimeoutMs: 5000, promptTimeoutMs: 15000, storeIds: ["store/1"]
+    },
+    online: { amounts: [{ amounts: [50, 100], currencyCode: "EUR" }], defaultCurrency: "EUR",
+        donationType: "fixedAmountsRoundup", merchantAccounts: ["merchant-1"], storeIds: [] }
+};
+
+export const nonprofit = {
+    id: "nonprofit/1", name: "Test nonprofit", description: "Test nonprofit description",
+    causes: [{ id: "cause/1", name: "Test cause", description: "Test cause description",
+        bannerUrl: "https://example.test/banner.png", locales: ["en-US", "nl-NL"] }],
+    goals: ["unsdg_6"], locales: ["en-US"], regions: ["NL"],
+    logoUrl: "https://example.test/logo.png", termsAndConditionsUrl: "https://example.test/terms",
+    website: "https://example.test"
+};
+
+export const listDonationCampaigns = {
+    _links: {
+        first: { href: "https://management-test.adyen.com/v3/companies/company%2F1/campaignManagement/accountHolders/holder%2F1?pageNumber=1" },
+        last: { href: "https://management-test.adyen.com/v3/companies/company%2F1/campaignManagement/accountHolders/holder%2F1?pageNumber=1" },
+        self: { href: "https://management-test.adyen.com/v3/companies/company%2F1/campaignManagement/accountHolders/holder%2F1" }
+    },
+    campaigns: [donationCampaign], itemsTotal: 1, pagesTotal: 1
+};
+
+export const listNonprofits = {
+    _links: {
+        first: { href: "https://management-test.adyen.com/v3/companies/company%2F1/nonprofits?pageNumber=1" },
+        last: { href: "https://management-test.adyen.com/v3/companies/company%2F1/nonprofits?pageNumber=1" },
+        self: { href: "https://management-test.adyen.com/v3/companies/company%2F1/nonprofits" }
+    },
+    nonprofits: [nonprofit], itemsTotal: 1, pagesTotal: 1
+};

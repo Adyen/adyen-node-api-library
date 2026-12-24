@@ -1241,3 +1241,205 @@ describe("Management", (): void => {
         });
     });
 });
+
+describe("Management payment method response contracts", () => {
+    test.each([
+        ["omitted", { id: "payment-1" }],
+        ["empty", responses.paymentMethodEmptyResponseInfos],
+        ["populated", responses.paymentMethodPopulatedResponseInfos]
+    ])("GET payment method details and list map %s response information", async (label, wire) => {
+        scope = jsonScope();
+        scope.get("/merchants/merchant%2F1/paymentMethodSettings/payment%2F1").reply(200, wire);
+        scope.get("/merchants/merchant%2F1/paymentMethodSettings")
+            .query({ pageSize: 2, pageNumber: 1 })
+            .reply(200, { data: [wire], itemsTotal: 1, pagesTotal: 1 });
+        const detail = await managementService.PaymentMethodsMerchantLevelApi.getPaymentMethodDetails("merchant/1", "payment/1");
+        const list = await managementService.PaymentMethodsMerchantLevelApi.getAllPaymentMethods("merchant/1", undefined, undefined, 2, 1);
+        expect(detail).toBeTruthy();
+        expect(detail).toBeInstanceOf(management.PaymentMethod);
+        expect(JSON.parse(JSON.stringify(detail))).toEqual(wire);
+        expect(list).toBeTruthy();
+        expect(list.itemsTotal).toBe(1);
+        expect(list.pagesTotal).toBe(1);
+        expect(list.data?.[0]).toBeInstanceOf(management.PaymentMethod);
+        expect(JSON.parse(JSON.stringify(list.data))).toEqual([wire]);
+        if (label === "populated") {
+            expect(detail.accel).toBeInstanceOf(management.AccelResponseInfo);
+            expect(detail.valuelink).toBeInstanceOf(management.ValuelinkResponseInfo);
+            expect(detail.paypal?.directCapture).toBe(false);
+        }
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each(["auth", "sale"])("GET payment method details retains %s for all four networks", async networkProcessingMode => {
+        scope = jsonScope();
+        const wire = { id: "payment-1", accel: { networkProcessingMode }, nyce: { networkProcessingMode },
+            pulse: { networkProcessingMode }, star: { networkProcessingMode } };
+        scope.get(`/merchants/${merchantId}/paymentMethodSettings/${paymentMethodId}`).reply(200, wire);
+        const response = await managementService.PaymentMethodsMerchantLevelApi.getPaymentMethodDetails(merchantId, paymentMethodId);
+        expect(response).toBeTruthy();
+        expect([response.accel?.networkProcessingMode, response.nyce?.networkProcessingMode,
+            response.pulse?.networkProcessingMode, response.star?.networkProcessingMode]).toEqual(Array(4).fill(networkProcessingMode));
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each(["PIN", "NO PIN"])("POST Valuelink uses replacement fields with %s", async pin => {
+        scope = jsonScope();
+        const pinSupport = pin === "PIN" ? management.ValuelinkInfo.PinSupportEnum.Pin : management.ValuelinkInfo.PinSupportEnum.NoPin;
+        const valuelink = { ...requests.valuelinkPaymentMethod.valuelink!, pinSupport,
+            submitterId: "legacy-submitter", terminalId: "legacy-terminal" };
+        const wire = { alternateMerchantNumber: "alternate-1", authorisationMid: "value-mid", pinSupport: pin };
+        const responseWire = { id: "payment-1", valuelink: { ...wire, submitterId: "legacy-submitter", terminalId: "legacy-terminal" } };
+        scope.post("/merchants/merchant%2F1/paymentMethodSettings", { type: "valuelink", valuelink: wire }).reply(200, responseWire);
+        const created = await managementService.PaymentMethodsMerchantLevelApi.requestPaymentMethod("merchant/1", {
+            ...requests.valuelinkPaymentMethod, valuelink
+        });
+        expect(created).toBeTruthy();
+        expect(created.valuelink).toBeInstanceOf(management.ValuelinkResponseInfo);
+        expect(JSON.parse(JSON.stringify(created))).toEqual({ id: "payment-1", valuelink: wire });
+        expect(created.valuelink).not.toHaveProperty("submitterId");
+        expect(created.valuelink).not.toHaveProperty("terminalId");
+        expect(scope.isDone()).toBe(true);
+    });
+});
+
+
+describe("Management donation campaigns", () => {
+    const company = "company/1";
+    const campaign = "campaign/1";
+    const root = "/companies/company%2F1/campaignManagement";
+
+    test("POST creates a campaign with nested settings and custom headers", async () => {
+        scope = jsonScope().matchHeader("x-test-source", "donation-tests");
+        scope.post(root, responses.donationCampaignRequestBody).reply(200, responses.donationCampaign);
+        const result = await managementService.DonationCampaignsApi.createDonationCampaign(company, requests.donationCampaignRequest,
+            { headers: { "x-test-source": "donation-tests" } });
+        expect(result).toBeTruthy();
+        expect(result).toBeInstanceOf(management.DonationCampaign);
+        expect(result.id).toBe("campaign/1");
+        expect(result.nonprofitCause).toBeInstanceOf(management.DonationCampaignNonprofitCause);
+        expect(result.inPerson).toBeInstanceOf(management.InPersonDonationSettingsResponse);
+        expect(result.inPerson?.amounts?.[0]).toBeInstanceOf(management.DonationAmount);
+        expect(result.online).toBeInstanceOf(management.OnlineDonationSettingsResponse);
+        expect(result.activatedAt).toEqual(new Date("2026-06-18T10:28:59.820Z"));
+        expect(result.endedAt).toEqual(new Date("2026-06-19T11:30:00.000Z"));
+        expect(JSON.parse(JSON.stringify(result))).toEqual(responses.donationCampaign);
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each([
+        ["values", requests.donationCampaignUpdate, responses.donationCampaignUpdateBody],
+        ["nulls", requests.nullableDonationCampaignUpdate, responses.nullableDonationCampaignUpdateBody],
+        ["channels null", { inPerson: null, online: null }, { inPerson: null, online: null }],
+        ["omitted", {}, {}]
+    ])("PATCH preserves %s in the update body", async (_label, input, expected) => {
+        scope = jsonScope();
+        scope.patch(`${root}/campaign%2F1`, expected).reply(200, responses.donationCampaign);
+        const result = await managementService.DonationCampaignsApi.updateDonationCampaign(company, campaign, input);
+        expect(result).toBeInstanceOf(management.DonationCampaign);
+        expect(result.name).toBe("Test campaign");
+        expect(JSON.parse(JSON.stringify(result))).toEqual(responses.donationCampaign);
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each(["activate", "end"])("POST status transition sends %s in the encoded path", async status => {
+        scope = jsonScope();
+        scope.post(`${root}/campaign%2F1/status/${status}`, body => body === "" || body === undefined)
+            .reply(200, { ...responses.donationCampaign, status: status === "activate" ? "active" : "ended" });
+        const transition = status === "activate" ? management.CampaignStatusTransition.Activate : management.CampaignStatusTransition.End;
+        const result = await managementService.DonationCampaignsApi.updateDonationCampaignStatus(company, campaign, transition);
+        expect(result).toBeInstanceOf(management.DonationCampaign);
+        expect(result.status).toBe(status === "activate" ? "active" : "ended");
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test("DELETE encodes the campaign ID and accepts an empty 204 response", async () => {
+        scope = jsonScope();
+        scope.delete(`${root}/campaign%2F1`).reply(204);
+        await expect(managementService.DonationCampaignsApi.deleteDonationCampaign(company, campaign)).resolves.toBeUndefined();
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test("GET account-holder campaigns preserves filters, pagination and request-option params", async () => {
+        scope = jsonScope();
+        scope.get(`${root}/accountHolders/holder%2F1`).query({ status: "active", pageNumber: 2, pageSize: 100, locale: "en-US" })
+            .reply(200, responses.listDonationCampaigns);
+        const result = await managementService.DonationCampaignsApi.listDonationCampaignsForAccountHolder(company, "holder/1",
+            "active", 2, 100, { params: { locale: "en-US" } });
+        expect(result).toBeInstanceOf(management.ListDonationCampaignsResponse);
+        expect(result.itemsTotal).toBe(1);
+        expect(result.pagesTotal).toBe(1);
+        expect(result.campaigns?.[0]).toBeInstanceOf(management.DonationCampaign);
+        expect(result.campaigns?.[0].activatedAt).toBeInstanceOf(Date);
+        expect(result._links?.self?.href).toBe(responses.listDonationCampaigns._links.self.href);
+        expect(JSON.parse(JSON.stringify(result))).toEqual(responses.listDonationCampaigns);
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each([
+        ["missing", { itemsTotal: 0, pagesTotal: 0 }],
+        ["empty", { campaigns: [], itemsTotal: 0, pagesTotal: 0 }]
+    ])("GET campaigns accepts %s collection without adding data or filters", async (_label, wire) => {
+        scope = jsonScope();
+        scope.get(`${root}/accountHolders/holder%2F1`).reply(200, wire);
+        const result = await managementService.DonationCampaignsApi.listDonationCampaignsForAccountHolder(company, "holder/1");
+        expect(JSON.parse(JSON.stringify(result))).toEqual(wire);
+        expect(result).not.toHaveProperty("data");
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test("POST nonprofits maps its body, search and pagination without a goal filter", async () => {
+        scope = jsonScope();
+        scope.post("/companies/company%2F1/nonprofits", { accountHolderIds: ["holder/1"] })
+            .query({ searchTerm: "water & sanitation", pageNumber: 2, pageSize: 100 })
+            .reply(200, responses.listNonprofits);
+        const result = await managementService.DonationCampaignsApi.listNonprofits(company, requests.listNonprofitsRequest,
+            "water & sanitation", 2, 100);
+        expect(result).toBeInstanceOf(management.ListNonprofitsResponse);
+        expect(result.nonprofits?.[0]).toBeInstanceOf(management.Nonprofit);
+        expect(result.nonprofits?.[0].causes[0]).toBeInstanceOf(management.NonprofitCause);
+        expect(result.nonprofits?.[0].goals).toEqual(["unsdg_6"]);
+        expect(result._links?.self?.href).toBe(responses.listNonprofits._links.self.href);
+        expect(JSON.parse(JSON.stringify(result))).toEqual(responses.listNonprofits);
+        expect(scope.isDone()).toBe(true);
+    });
+
+    test.each([
+        ["missing", { itemsTotal: 0, pagesTotal: 0 }],
+        ["empty", { nonprofits: [], itemsTotal: 0, pagesTotal: 0 }]
+    ])("POST nonprofits accepts %s collection and omitted query params", async (_label, wire) => {
+        scope = jsonScope();
+        scope.post("/companies/company%2F1/nonprofits", { accountHolderIds: [] }).reply(200, wire);
+        const result = await managementService.DonationCampaignsApi.listNonprofits(company, { accountHolderIds: [] });
+        expect(JSON.parse(JSON.stringify(result))).toEqual(wire);
+        expect(result).not.toHaveProperty("data");
+        expect(scope.isDone()).toBe(true);
+    });
+
+    const operations: Array<[string, (s: nock.Scope) => nock.Interceptor, () => Promise<unknown>]> = [
+        ["create", s => s.post(root), () => managementService.DonationCampaignsApi.createDonationCampaign(company, requests.donationCampaignRequest)],
+        ["delete", s => s.delete(`${root}/campaign%2F1`), () => managementService.DonationCampaignsApi.deleteDonationCampaign(company, campaign)],
+        ["list campaigns", s => s.get(`${root}/accountHolders/holder%2F1`),
+            () => managementService.DonationCampaignsApi.listDonationCampaignsForAccountHolder(company, "holder/1")],
+        ["list nonprofits", s => s.post("/companies/company%2F1/nonprofits"),
+            () => managementService.DonationCampaignsApi.listNonprofits(company, requests.listNonprofitsRequest)],
+        ["update", s => s.patch(`${root}/campaign%2F1`),
+            () => managementService.DonationCampaignsApi.updateDonationCampaign(company, campaign, requests.donationCampaignUpdate)],
+        ["status", s => s.post(`${root}/campaign%2F1/status/end`),
+            () => managementService.DonationCampaignsApi.updateDonationCampaignStatus(company, campaign, management.CampaignStatusTransition.End)]
+    ];
+    test.each(operations)("%s preserves HTTP error status and body", async (_name, intercept, invoke) => {
+        scope = jsonScope();
+        const errorBody = { status: 422, errorCode: "TEST_ERROR", message: "Test donation failure" };
+        intercept(scope).reply(422, errorBody);
+        const error = await invoke().catch((caught: unknown) => caught);
+        expect(error).toBeInstanceOf(HttpClientException);
+        expect(error).toMatchObject({ statusCode: 422, responseBody: JSON.stringify(errorBody) });
+        expect(scope.isDone()).toBe(true);
+    });
+
+    // Do not assert the current comma-coercion behavior while the goal contract fix is pending.
+    test.todo("goal arrays use the upstream-agreed query encoding after the goal fix lands");
+    // OpenAPI marks these bodies optional; their generated method signatures still require them.
+    test.todo("create, update and listNonprofits accept omitted bodies after the body-requiredness decision");
+});
