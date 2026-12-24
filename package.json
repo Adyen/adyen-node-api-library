@@ -41,6 +41,7 @@
     "acorn": "^8.0.1",
     "dotenv": "^16.0.0",
     "eslint": "^10.0.0",
+    "eslint-plugin-node-security": "^5.1.3",
     "eslint-plugin-unused-imports": "^4.0.0",
     "jest": "^30.5.2",
     "jest-ts-auto-mock": "^2.0.0",
