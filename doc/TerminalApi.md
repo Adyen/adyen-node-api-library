@@ -245,7 +245,8 @@ const terminalApiResponse: Types.terminal.TerminalApiResponse = await terminalLo
 If you wish to develop the Local Terminal API integration parallel to your encryption implementation, you can opt for the unencrypted version. Be sure to remove any encryption details from the CA terminal config page. 
 ```javascript
 // Step 1: Require the parts of the module you want to use
-import { Client, TerminalLocalAPIUnencrypted, Config, Types } from "@adyen/api-library";
+import { Client, Config, Types } from "@adyen/api-library";
+import TerminalLocalAPIUnencrypted from "@adyen/api-library/lib/src/services/terminalLocalAPIUnencrypted";
 
 // Step 2: Add your Certificate Path and Local Endpoint to the config path. Install the certificate and save it in your project folder as "cert.cer"
 const config: Config = new Config();
