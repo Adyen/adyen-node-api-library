@@ -22,8 +22,6 @@ import Client from "../client";
 import getJsonResponse from "../helpers/getJsonResponse";
 import Async from "./resource/terminal/cloud/async";
 import Sync from "./resource/terminal/cloud/sync";
-import mergeDeep from "../utils/mergeDeep";
-import { ApplicationInfo } from "../typings/applicationInfo";
 import { ObjectSerializer, TerminalApiRequest, TerminalApiResponse } from "../typings/terminal/models";
 
 class TerminalCloudAPI extends Service {
@@ -42,21 +40,6 @@ class TerminalCloudAPI extends Service {
         this.terminalApiSync = new Sync(this);
     }
 
-    private static setApplicationInfo(request: TerminalApiRequest): TerminalApiRequest {
-        if (request.SaleToPOIRequest.PaymentRequest) {
-            const applicationInfo = new ApplicationInfo();
-            const saleToAcquirerData = { applicationInfo };
-            const saleData = { saleToAcquirerData };
-            const paymentRequest = { saleData };
-            const saleToPOIRequest = { paymentRequest };
-            const reqWithAppInfo = { saleToPOIRequest };
-
-            mergeDeep(request, reqWithAppInfo);
-        }
-
-        return ObjectSerializer.serialize(request, "TerminalApiRequest");
-    }
-
     /**
      * Send an asynchronous payment request to the Terminal API.
      *
@@ -64,7 +47,7 @@ class TerminalCloudAPI extends Service {
      * @returns A promise that resolves to "ok" if the request was successful, or a TerminalApiResponse if there is an error.
      */
     public async(terminalApiRequest: TerminalApiRequest): Promise<string | TerminalApiResponse> {
-        const request = TerminalCloudAPI.setApplicationInfo(terminalApiRequest);
+        const request = ObjectSerializer.serialize(terminalApiRequest, "TerminalApiRequest");
         return getJsonResponse<TerminalApiRequest>(this.terminalApiAsync, request);
     }
 
@@ -74,7 +57,7 @@ class TerminalCloudAPI extends Service {
      * @returns A promise that resolves to a TerminalApiResponse.
      */
     public async sync(terminalApiRequest: TerminalApiRequest): Promise<TerminalApiResponse> {
-        const request = TerminalCloudAPI.setApplicationInfo(terminalApiRequest);
+        const request = ObjectSerializer.serialize(terminalApiRequest, "TerminalApiRequest");
         const response = await getJsonResponse<TerminalApiRequest, TerminalApiResponse>(
             this.terminalApiSync,
             request,
