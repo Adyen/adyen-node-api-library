@@ -213,10 +213,11 @@ const event = helper.getEvent();
 The procedure to send In-Person requests using [Terminal API over Local Connection](https://docs.adyen.com/point-of-sale/design-your-integration/choose-your-architecture/local/) is similar to the Cloud Terminal API one, however, additional encryption details are required to perform the requests. Make sure to [install the certificate as described here](https://docs.adyen.com/point-of-sale/design-your-integration/choose-your-architecture/local/#protect-communications)
 ```javascript
 // Step 1: Require the parts of the module you want to use
-import { Client, TerminalLocalAPI, Config, Types } from "@adyen/api-library";
+import { Client, TerminalLocalAPI, Config, EnvironmentEnum, Types } from "@adyen/api-library";
 
 // Step 2: Add your Certificate Path and Local Endpoint to the config path. Install the certificate and save it in your project folder as "cert.cer"
 const config: Config = new Config();
+config.environment = EnvironmentEnum.TEST;
 config.certificatePath = "./cert.cer";
 config.terminalApiLocalEndpoint = "The IP of your terminal (eg https://192.168.47.169)";
 config.apiKey = "YOUR_API_KEY_HERE";
@@ -230,7 +231,7 @@ const securityKey: SecurityKey = {
 };
 
 // Step 4 Initialize the client and the API objects
-const client = new Client({ config });
+const client = new Client(config);
 const terminalLocalAPI = new TerminalLocalAPI(client);
 
 // Step 5: Create the request object
@@ -245,16 +246,17 @@ const terminalApiResponse: Types.terminal.TerminalApiResponse = await terminalLo
 If you wish to develop the Local Terminal API integration parallel to your encryption implementation, you can opt for the unencrypted version. Be sure to remove any encryption details from the CA terminal config page. 
 ```javascript
 // Step 1: Require the parts of the module you want to use
-import { Client, Config, Types } from "@adyen/api-library";
+import { Client, Config, EnvironmentEnum, Types } from "@adyen/api-library";
 import TerminalLocalAPIUnencrypted from "@adyen/api-library/lib/src/services/terminalLocalAPIUnencrypted";
 
 // Step 2: Add your Certificate Path and Local Endpoint to the config path. Install the certificate and save it in your project folder as "cert.cer"
 const config: Config = new Config();
+config.environment = EnvironmentEnum.TEST;
 config.terminalApiLocalEndpoint = "The IP of your terminal (eg https://192.168.47.169)";
 config.apiKey = "YOUR_API_KEY_HERE";
 
 // Step 3 Initialize the client and the API objects
-const client = new Client({ config });
+const client = new Client(config);
 const terminalLocalAPI = new TerminalLocalAPIUnencrypted(client);
 
 // Step 4: Create the request object
