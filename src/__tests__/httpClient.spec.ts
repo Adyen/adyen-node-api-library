@@ -115,6 +115,63 @@ describe("HTTP Client", function (): void {
         );
     });
 
+    test("Should return HttpClientException with the RFC 7807 title in the message when there is no detail", async () => {
+        await getResponse(
+            { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
+            (scope) => {
+                scope.reply(422, {
+                    type: "https://docs.adyen.com/errors/general/invalid-field-value",
+                    title: "Invalid field value",
+                    status: 422,
+                    errorCode: "00_422"
+                });
+                return {
+                    errorType: "HttpClientException",
+                    errorMessageContains: "",
+                    errorMessageEquals: "HTTP Exception: 422. null: Invalid field value"
+                };
+            }
+        );
+    });
+
+    test("Should skip empty fields when building the HttpClientException message", async () => {
+        await getResponse(
+            { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
+            (scope) => {
+                scope.reply(422, {
+                    type: "https://docs.adyen.com/errors/general/invalid-field-value",
+                    title: "Invalid field value",
+                    status: 422,
+                    message: "",
+                    detail: "",
+                    errorCode: "00_422"
+                });
+                return {
+                    errorType: "HttpClientException",
+                    errorMessageContains: "",
+                    errorMessageEquals: "HTTP Exception: 422. null: Invalid field value"
+                };
+            }
+        );
+    });
+
+    test("Should return HttpClientException without a description when message, detail and title are missing", async () => {
+        await getResponse(
+            { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
+            (scope) => {
+                scope.reply(422, {
+                    status: 422,
+                    errorCode: "00_422"
+                });
+                return {
+                    errorType: "HttpClientException",
+                    errorMessageContains: "",
+                    errorMessageEquals: "HTTP Exception: 422. null"
+                };
+            }
+        );
+    });
+
     test("Should return HttpClientException with message equal to 'HTTP Exception: 401. null'", async () => {
         await getResponse(
             { apiKey: "API_KEY", environment: EnvironmentEnum.TEST },
