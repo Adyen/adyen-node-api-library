@@ -251,8 +251,9 @@ class HttpURLConnectionClient implements ClientInterface {
 
                             if (isApiError) {
                                 // Adyen API has returned an error
+                                const errorDescription = formattedData.message || formattedData.detail || formattedData.title;
                                 exception = new HttpClientException({
-                                    message: `HTTP Exception: ${formattedData.status}. ${res.statusMessage}: ${formattedData.message ?? formattedData.detail ?? formattedData.title}`,
+                                    message: `HTTP Exception: ${formattedData.status}. ${res.statusMessage}${errorDescription ? `: ${errorDescription}` : ""}`,
                                     statusCode: formattedData.status,
                                     errorCode: formattedData.errorCode,
                                     responseHeaders: res.headers,
