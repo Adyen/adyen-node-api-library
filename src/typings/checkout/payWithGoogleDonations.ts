@@ -37,6 +37,10 @@ export class PayWithGoogleDonations {
     */
     "storedPaymentMethodId"?: string;
     /**
+    * The type of flow to initiate. Set to **express** for the Google Pay express checkout flow.
+    */
+    "subtype"?: PayWithGoogleDonations.SubtypeEnum;
+    /**
     * Required for mobile integrations. Version of the 3D Secure 2 mobile SDK.
     */
     "threeDS2SdkVersion"?: string;
@@ -87,6 +91,12 @@ export class PayWithGoogleDonations {
             "format": ""
         },
         {
+            "name": "subtype",
+            "baseName": "subtype",
+            "type": "PayWithGoogleDonations.SubtypeEnum",
+            "format": ""
+        },
+        {
             "name": "threeDS2SdkVersion",
             "baseName": "threeDS2SdkVersion",
             "type": "string",
@@ -112,6 +122,10 @@ export namespace PayWithGoogleDonations {
         Credit = 'credit',
         Debit = 'debit',
         Prepaid = 'prepaid'
+    }
+    export enum SubtypeEnum {
+        Express = 'express',
+        Sdk = 'sdk'
     }
     export enum TypeEnum {
         Paywithgoogle = 'paywithgoogle'

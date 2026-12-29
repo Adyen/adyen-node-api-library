@@ -21,6 +21,10 @@ export class ApplePaySessionRequest {
     * Your merchant identifier registered with Apple Pay.  Use the value of the `configuration.merchantId` field from the [`/paymentMethods`](https://docs.adyen.com/api-explorer/#/CheckoutService/latest/post/paymentMethods) response.
     */
     "merchantIdentifier": string;
+    /**
+    * The `validationURL` from the Apple Pay [`onvalidatemerchant`](https://developer.apple.com/documentation/applepayontheweb/applepaysession/onvalidatemerchant) event. Adyen uses it to select the Apple Pay gateway for the merchant session, for example the China gateway for China UnionPay (CUP) Apple Pay.  If omitted, the global Apple Pay gateway is used.
+    */
+    "validationURL"?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -42,6 +46,12 @@ export class ApplePaySessionRequest {
         {
             "name": "merchantIdentifier",
             "baseName": "merchantIdentifier",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "validationURL",
+            "baseName": "validationURL",
             "type": "string",
             "format": ""
         }    ];
