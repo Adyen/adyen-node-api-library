@@ -10,11 +10,11 @@
 
 export class PickupInfo {
     /**
-    * The city where the car is rented. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationCity`
+    * The city where the car is rented. * Format: ASCII * maxLength: 18 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationCity`
     */
     "city"?: string;
     /**
-    * The country where the car is rented, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * maxLength: 2 characters * **additionalData key:** `carRental.locationCountry`
+    * The country where the car is rented, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. * minLength: 2 characters * maxLength: 2 characters * Must contain only letters (A-Z, a-z). * **additionalData key:** `carRental.locationCountry`
     */
     "countryCode"?: string;
     /**
@@ -22,7 +22,7 @@ export class PickupInfo {
     */
     "date"?: string;
     /**
-    * The state or province where the car is rented. * maxLength: 3 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationStateProvince`
+    * The state or province where the car is rented. * maxLength: 3 characters * Must contain only letters (A-Z, a-z). * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.locationStateProvince`
     */
     "stateOrProvince"?: string;
 

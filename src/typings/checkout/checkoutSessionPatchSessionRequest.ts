@@ -8,18 +8,32 @@
  */
 
 import { SessionAmountUpdate } from "./sessionAmountUpdate";
+import { SessionPatchLineItem } from "./sessionPatchLineItem";
+import { SessionPatchSplit } from "./sessionPatchSplit";
 
 
 export class CheckoutSessionPatchSessionRequest {
-    "amount": SessionAmountUpdate;
+    "amount"?: SessionAmountUpdate | null;
+    /**
+    * The price and product information about the purchased items. Replaces all line items of the session.  * If you do not include this field, or send `null`, the session keeps its current line items. * If you send an empty array, the session\'s line items are removed. * Otherwise, the total of the line items must equal the session amount after the update.
+    */
+    "lineItems"?: Array<SessionPatchLineItem>;
     /**
     * Indicates if the session is payable. If the payment amount is final, set this to **true** to indicate that the session is payable, so that the shopper can proceed to submit the payment. When you set this to **true**, you can no longer update the session.  If you set this to **false**, you must make another request to update the session and set this to **true** before the shopper can submit the payment. 
     */
     "payable"?: boolean;
     /**
-    * The encoded payment session data from the `beforeSubmit` callback from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).
+    * The URL to return to in case of a redirection. Replaces the session\'s `returnUrl`. If you do not include this field, or send `null`, the session keeps its current `returnUrl`. It cannot be removed.  The format depends on the channel.  * For web, include the protocol `http://` or `https://`. You can also include your own additional query parameters, for example, shopper ID or order reference number. Example: `https://your-company.example.com/checkout?shopperOrder=12xy` * For iOS, use the custom URL for your app. To know more about setting custom URL schemes, refer to the [Apple Developer documentation](https://developer.apple.com/documentation/uikit/inter-process_communication/allowing_apps_and_websites_to_link_to_your_content/defining_a_custom_url_scheme_for_your_app). Example: `my-app://` * For Android, use a custom URL handled by an Activity on your app. You can configure it with an [intent filter](https://developer.android.com/guide/components/intents-filters). Example: `my-app://your.package.name`  If the URL to return to includes non-ASCII characters, like spaces or special letters, URL encode the value. > The URL must not include personally identifiable information (PII), for example name or email address.
+    */
+    "returnUrl"?: string;
+    /**
+    * For a session that you have not updated: The encoded payment session data from the `beforeSubmit` callback from [Drop-in](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Drop-in#update-the-session-amount) or [the Component](https://docs.adyen.com/online-payments/build-your-integration/sessions-flow?platform=Web&integration=Components#update-the-session-amount).  If you have already updated the session: The `sessionData` returned by your previous update of this session.  Each successful update returns a new `sessionData` value. Use it for further updates to the session, and pass it to Drop-in or the Component. Previous `sessionData` can no longer be used to update the session.
     */
     "sessionData": string;
+    /**
+    * An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). Replaces all splits of the session.  * If you do not include this field, or send `null`, the session keeps its current splits. * If you send an empty array, the session\'s splits are removed. * Otherwise, the splits are validated against the session amount after the update.
+    */
+    "splits"?: Array<SessionPatchSplit>;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -29,7 +43,13 @@ export class CheckoutSessionPatchSessionRequest {
         {
             "name": "amount",
             "baseName": "amount",
-            "type": "SessionAmountUpdate",
+            "type": "SessionAmountUpdate | null",
+            "format": ""
+        },
+        {
+            "name": "lineItems",
+            "baseName": "lineItems",
+            "type": "Array<SessionPatchLineItem>",
             "format": ""
         },
         {
@@ -39,9 +59,21 @@ export class CheckoutSessionPatchSessionRequest {
             "format": ""
         },
         {
+            "name": "returnUrl",
+            "baseName": "returnUrl",
+            "type": "string",
+            "format": ""
+        },
+        {
             "name": "sessionData",
             "baseName": "sessionData",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "splits",
+            "baseName": "splits",
+            "type": "Array<SessionPatchSplit>",
             "format": ""
         }    ];
 

@@ -14,11 +14,11 @@ export class Passenger {
     */
     "dateOfBirth"?: string;
     /**
-    * The passenger\'s first name. > This field is required if the airline data includes passenger details or leg details. * Encoding: ASCII * **additionalData key:** `airline.passenger[N].first_name`
+    * The passenger\'s first name. > This field is required if the airline data includes passenger details or leg details. * Encoding: UTF-8 * minLength: 1 character * maxLength: 49 characters * Allowed characters: letters, digits, spaces, and `\' ’ . _ * / \\ , : & -` * **additionalData key:** `airline.passenger[N].first_name`
     */
     "firstName"?: string;
     /**
-    * The passenger\'s last name. > This field is required if the airline data includes passenger details or leg details. * Encoding: ASCII * **additionalData key:** `airline.passenger[N].last_name`
+    * The passenger\'s last name. > This field is required if the airline data includes passenger details or leg details. * Encoding: UTF-8 * minLength: 1 character * maxLength: 49 characters * Allowed characters: letters, digits, spaces, and `\' ’ . _ * / \\ , : & -` * **additionalData key:** `airline.passenger[N].last_name`
     */
     "lastName"?: string;
     /**
@@ -26,7 +26,7 @@ export class Passenger {
     */
     "phoneNumber"?: string;
     /**
-    * The IATA passenger type code (PTC). * Encoding: ASCII * minLength: 3 characters * maxLength: 6 characters * **additionalData key:** `airline.passenger[N].traveller_type`
+    * The IATA passenger type code (PTC). * Encoding: ASCII * Format: Alphanumeric (A-Z, a-z, 0-9) * minLength: 3 characters * maxLength: 6 characters * **additionalData key:** `airline.passenger[N].traveller_type`
     */
     "travellerType"?: string;
 

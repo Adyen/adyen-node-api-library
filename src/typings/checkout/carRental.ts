@@ -14,7 +14,7 @@ import { ReturnInfo } from "./returnInfo";
 
 export class CarRental {
     /**
-    * The customer service phone number of the car rental company. * Format: Alphanumeric * maxLength: 17 * For US and CA numbers must be 10 characters in length * Must not contain any special characters such as + or - * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.customerServiceTollFreeNumber`
+    * The customer service phone number of the car rental company. * Format: Alphanumeric * maxLength: 17 * For US and CA numbers must be 10 characters in length * Must not contain any special characters such as + or - * Must not end with a space. * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.customerServiceTollFreeNumber`
     */
     "customerServicePhoneNumber"?: string;
     /**
@@ -27,24 +27,24 @@ export class CarRental {
     */
     "rateType"?: CarRental.RateTypeEnum;
     /**
-    * The rental agreement number for the car rental. * Format: ASCII * maxLength: 9 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalAgreementNumber`
+    * The rental agreement number for the car rental. * Format: ASCII * minLength: 1 character * maxLength: 9 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalAgreementNumber`
     */
     "rentalAgreementNumber"?: string;
     /**
-    * The classification of the rental car. * Format: Alphanumeric * maxLength: 4 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalClassId`
+    * The classification of the rental car. * Format: Alphanumeric * minLength: 4 characters * maxLength: 4 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.rentalClassId`
     */
     "rentalClassId"?: string;
     /**
-    * The number of days the car is rented for. * Format: Numeric * Max value: 9999 * **additionalData key:** `carRental.daysRented`
+    * The number of days the car is rented for. * Format: Numeric * Min value: 1 * Max value: 9999 * **additionalData key:** `carRental.daysRented`
     */
     "rentalDays"?: number;
     /**
-    * Rental rate, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Frequency of the rental rate is specified in the rateType field. * **additionalData key:** `carRental.rate`
+    * Rental rate, in [minor units](https://docs.adyen.com/development-resources/currency-codes). * For example, 2000 means USD 20.00. * Encoding: Numeric * Max value: 10000000000 * Min value: 1 * Frequency of the rental rate is specified in the rateType field. * **additionalData key:** `carRental.rate`
     */
     "rentalRate"?: number;
     "rentalSurcharges"?: RentalSurcharges | null;
     /**
-    * The name of the person renting the car. * Format: ASCII * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.renterName`
+    * The name of the person renting the car. * Format: ASCII * minLength: 1 character * maxLength: 40 characters * Must not start with a space or be all spaces. * Must not be all zeros. * **additionalData key:** `carRental.renterName`
     */
     "renterName": string;
     "returnInfo"?: ReturnInfo | null;
