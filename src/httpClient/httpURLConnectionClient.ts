@@ -70,7 +70,7 @@ class HttpURLConnectionClient implements ClientInterface {
         isApiRequired: boolean,
         requestOptions: IRequest.Options = {},
     ): Promise<string> {
-        requestOptions.headers ??= {};
+        requestOptions.headers = {...requestOptions.headers};
         requestOptions.timeout = config.connectionTimeoutMillis;
 
         if (config.certificatePath) {

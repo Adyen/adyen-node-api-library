@@ -314,4 +314,44 @@ describe("HttpURLConnectionClient", () => {
             expect(scope.isDone()).toBe(true);
         });
     });
+
+    describe("header immutability", () => {
+        test("does not mutate caller headers or leak Idempotency-Key to subsequent requests", async () => {
+            const sharedHeaders: Record<string, string> = { "X-Custom-Header": "custom-value" };
+            const config = new Config({ apiKey: "test-api-key", environment: EnvironmentEnum.TEST });
+
+            const firstScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("Idempotency-Key", "key-1")
+                .matchHeader("X-Custom-Header", "custom-value")
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            const secondScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("X-Custom-Header", "custom-value")
+                .matchHeader("Idempotency-Key", (val) => val === undefined)
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                { headers: sharedHeaders, idempotencyKey: "key-1" },
+            );
+
+            expect(sharedHeaders).toEqual({ "X-Custom-Header": "custom-value" });
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                { headers: sharedHeaders },
+            );
+
+            expect(firstScope.isDone()).toBe(true);
+            expect(secondScope.isDone()).toBe(true);
+        });
+    });
 });
