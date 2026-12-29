@@ -1,0 +1,8 @@
+{
+  "service": "foreignexchange",
+  "project": "node",
+  "generatedAt": "2026-12-29T09:30:21Z",
+  "openapiCommitSha": "7a5920feaf20fb8a6771689df526a4a610b24979",
+  "automationCommitSha": "fc786dd67f32c2fda04b97ab5f9cbfc154deb135",
+  "libraryCommitSha": "5f567be06f977be5ba894d87b6f49526d790cfa0"
+}
