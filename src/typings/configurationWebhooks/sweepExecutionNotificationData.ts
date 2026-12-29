@@ -28,7 +28,7 @@ export class SweepExecutionNotificationData {
     */
     "id"?: string;
     /**
-    * The outcome of the sweep execution.  Possible results: - **succeeded**: The sweep payout was completed successfully. - **failed**: The sweep payout was not completed due to an error. - **skipped**: The sweep payout was not triggered as expected.
+    * The outcome of the sweep execution.  Possible results: - **succeeded**: The sweep payout was completed successfully. - **failed**: The sweep payout was not completed due to an error.
     */
     "result"?: SweepExecutionNotificationData.ResultEnum;
     "resultDetails"?: SweepResultDetails | null;
