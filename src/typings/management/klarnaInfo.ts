@@ -18,7 +18,7 @@ export class KlarnaInfo {
     */
     "disputeEmail": string;
     /**
-    * The region of operation. For example, **NA**, **EU**, **CH**, **AU**.
+    * The region of operation.  Possible values: *  **NA**: North America. *  **EU**: Europe. *  **CH**: Switzerland. *  **AU**: Australia. *  **US**: United States. *  **CA**: Canada.  
     */
     "region": KlarnaInfo.RegionEnum;
     /**
@@ -69,6 +69,8 @@ export namespace KlarnaInfo {
         Na = 'NA',
         Eu = 'EU',
         Ch = 'CH',
-        Au = 'AU'
+        Au = 'AU',
+        Us = 'US',
+        Ca = 'CA'
     }
 }
