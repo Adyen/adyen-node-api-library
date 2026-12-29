@@ -292,26 +292,23 @@ By default, [Node.js https](https://nodejs.org/api/https.html) is used to make A
 For example, to set `axios` as your HTTP client:
 
 ``` javascript
-const {Client, Config} = require('@adyen/api-library');
+const {Client, Config, EnvironmentEnum} = require('@adyen/api-library');
 const axios = require("axios");
 // ... more code
-const config = new Config();
-const client = new Client({
-  config,
-  httpClient: {
-    async request(endpoint, json, config, isApiKeyRequired, requestOptions) {
-        const response = await axios({
-            method: 'POST',
-            url: endpoint,
-            data: JSON.parse(json),
-            headers: {
-                "X-API-Key": config.apiKey,
-                "Content-type": "application/json"
-            },
-        });
+const config = new Config({ apiKey: "YOUR_API_KEY", environment: EnvironmentEnum.TEST });
+const client = new Client(config, {
+  async request(endpoint, json, config, isApiKeyRequired, requestOptions) {
+      const response = await axios({
+          method: 'POST',
+          url: endpoint,
+          data: JSON.parse(json),
+          headers: {
+              "X-API-Key": config.apiKey,
+              "Content-type": "application/json"
+          },
+      });
 
-        return response.data;
-    }
+      return response.data;
   }
 });
 // ... more code
