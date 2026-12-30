@@ -61,7 +61,7 @@ export class DirectDebitMandatesApi extends Service {
         const endpoint = `${this.baseUrl}/mandates`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = balanceAccountId ?? paymentInstrumentId ?? cursor;
+        const hasDefinedQueryParams = balanceAccountId || paymentInstrumentId || cursor;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

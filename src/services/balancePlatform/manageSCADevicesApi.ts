@@ -159,13 +159,13 @@ export class ManageSCADevicesApi extends Service {
         const endpoint = `${this.baseUrl}/registeredDevices`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = paymentInstrumentId ?? pageNumber ?? pageSize;
+        const hasDefinedQueryParams = paymentInstrumentId || pageNumber || pageNumber === 0 || pageSize || pageSize === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(paymentInstrumentId) requestOptions.params["paymentInstrumentId"] = paymentInstrumentId;
-            if(pageNumber) requestOptions.params["pageNumber"] = pageNumber;
-            if(pageSize) requestOptions.params["pageSize"] = pageSize;
+            if(pageNumber || pageNumber === 0) requestOptions.params["pageNumber"] = pageNumber;
+            if(pageSize || pageSize === 0) requestOptions.params["pageSize"] = pageSize;
         }
         const response = await getJsonResponse<string, SearchRegisteredDevicesResponse>(
             resource,

@@ -64,7 +64,7 @@ export class ManageCardPINApi extends Service {
         const endpoint = `${this.baseUrl}/publicKey`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = purpose ?? format;
+        const hasDefinedQueryParams = purpose || format;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

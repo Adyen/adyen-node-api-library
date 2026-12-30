@@ -79,12 +79,12 @@ export class {{classname}} extends Service {
         const { request, headers } = requestForm.finalizeRequestForm(form, requestOptions?.headers);
 {{/hasFormParams}}
 {{#hasQueryParams}}
-        const hasDefinedQueryParams = {{#queryParams}}{{paramName}}{{^-last}} ?? {{/-last}}{{/queryParams}};
+        const hasDefinedQueryParams = {{#queryParams}}{{paramName}}{{#isInteger}} || {{paramName}} === 0{{/isInteger}}{{#isLong}} || {{paramName}} === 0{{/isLong}}{{#isBoolean}} || {{paramName}} === false{{/isBoolean}}{{^-last}} || {{/-last}}{{/queryParams}};
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
 {{#queryParams}}
-            if({{paramName}}) requestOptions.params["{{paramName}}"] = {{paramName}}{{#isDateTime}}.toISOString(){{/isDateTime}};
+            if({{paramName}}{{#isInteger}} || {{paramName}} === 0{{/isInteger}}{{#isLong}} || {{paramName}} === 0{{/isLong}}{{#isBoolean}} || {{paramName}} === false{{/isBoolean}}) requestOptions.params["{{paramName}}"] = {{paramName}}{{#isDateTime}}.toISOString(){{/isDateTime}};
 {{/queryParams}}
         }
 {{/hasQueryParams}}

@@ -3,6 +3,7 @@ import Client from "../../client";
 import { Types } from "../..";
 import { BalancePlatformAPI } from "../..";
 import { createClient } from "../../__mocks__/base";
+import { IRequest } from "../../typings/requestOptions";
 
 let client: Client;
 let balancePlatformService: BalancePlatformAPI;
@@ -316,6 +317,49 @@ describe("Balance Platform", (): void => {
 
             expect(response.paymentInstruments.length).toBe(2);
             expect(response.paymentInstruments[0].id).toBe("PI32272223222B59M5TM658DT");
+        });
+
+        it("should send offset 0 with limit and status on GET /balanceAccounts/{id}/paymentInstruments", async (): Promise<void> => {
+            scope.get(`/balanceAccounts/${balanceAccountId}/paymentInstruments`)
+                .query({ offset: "0", limit: "50", status: "active" })
+                .reply(200, {
+                    "hasNext": "false",
+                    "hasPrevious": "false",
+                    "paymentInstruments": []
+                });
+
+            const response: Types.balancePlatform.PaginatedPaymentInstrumentsResponse = await balancePlatformService.BalanceAccountsApi.getPaymentInstrumentsLinkedToBalanceAccount(balanceAccountId, 0, 50, "active");
+
+            expect(response.paymentInstruments.length).toBe(0);
+        });
+
+        it("should send offset 0 instead of the offset left in reused request options", async (): Promise<void> => {
+            const requestOptions: IRequest.Options = { params: { offset: "50" } };
+            scope.get(`/balanceAccounts/${balanceAccountId}/paymentInstruments`)
+                .query({ offset: "0" })
+                .reply(200, {
+                    "hasNext": "false",
+                    "hasPrevious": "false",
+                    "paymentInstruments": []
+                });
+
+            const response: Types.balancePlatform.PaginatedPaymentInstrumentsResponse = await balancePlatformService.BalanceAccountsApi.getPaymentInstrumentsLinkedToBalanceAccount(balanceAccountId, 0, undefined, undefined, requestOptions);
+
+            expect(response.paymentInstruments.length).toBe(0);
+        });
+
+        it("should leave out NaN and empty query parameters on GET /balanceAccounts/{id}/paymentInstruments", async (): Promise<void> => {
+            scope.get(`/balanceAccounts/${balanceAccountId}/paymentInstruments`)
+                .query({ limit: "50" })
+                .reply(200, {
+                    "hasNext": "false",
+                    "hasPrevious": "false",
+                    "paymentInstruments": []
+                });
+
+            const response: Types.balancePlatform.PaginatedPaymentInstrumentsResponse = await balancePlatformService.BalanceAccountsApi.getPaymentInstrumentsLinkedToBalanceAccount(balanceAccountId, NaN, 50, "");
+
+            expect(response.paymentInstruments.length).toBe(0);
         });
     });
 
@@ -1402,7 +1446,7 @@ describe("Balance Platform", (): void => {
             const pageSize = 10;
             const pageNumber = 0;
 
-            scope.get(`/scaAssociations?entityType=${entityType}&entityId=${entityId}&pageSize=${pageSize}`)
+            scope.get(`/scaAssociations?entityType=${entityType}&entityId=${entityId}&pageSize=${pageSize}&pageNumber=${pageNumber}`)
                 .reply(200, {
                     "_links": {
                         "self": {

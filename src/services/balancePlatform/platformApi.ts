@@ -44,12 +44,12 @@ export class PlatformApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit;
+        const hasDefinedQueryParams = offset || offset === 0 || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
-            if(offset) requestOptions.params["offset"] = offset;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, PaginatedAccountHoldersResponse>(
             resource,
