@@ -88,12 +88,12 @@ export class CustomPayoutSchedulesSweepsApi extends Service {
             .replace("{" + "balanceAccountId" + "}", encodeURIComponent(String(balanceAccountId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset || limit;
+        const hasDefinedQueryParams = offset || offset === 0 || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
-            if(offset) requestOptions.params["offset"] = offset;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, BalanceSweepConfigurationsResponse>(
             resource,
@@ -142,12 +142,12 @@ export class CustomPayoutSchedulesSweepsApi extends Service {
             .replace("{" + "sweepId" + "}", encodeURIComponent(String(sweepId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = results || limit || cursor;
+        const hasDefinedQueryParams = results || limit || limit === 0 || cursor;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(results) requestOptions.params["results"] = results;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
             if(cursor) requestOptions.params["cursor"] = cursor;
         }
         const response = await getJsonResponse<string, PayoutSweepExecutions>(

@@ -87,11 +87,11 @@ export class RecurringTopUpsApi extends Service {
             .replace("{" + "balanceAccountId" + "}", encodeURIComponent(String(balanceAccountId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = limit || cursor;
+        const hasDefinedQueryParams = limit || limit === 0 || cursor;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
-            if(limit) requestOptions.params["limit"] = limit;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
             if(cursor) requestOptions.params["cursor"] = cursor;
         }
         const response = await getJsonResponse<string, RecurringTopUpsResult>(

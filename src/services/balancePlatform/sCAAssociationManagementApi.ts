@@ -66,14 +66,14 @@ export class SCAAssociationManagementApi extends Service {
         const endpoint = `${this.baseUrl}/scaAssociations`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = entityType || entityId || pageSize || pageNumber;
+        const hasDefinedQueryParams = entityType || entityId || pageSize || pageSize === 0 || pageNumber || pageNumber === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(entityType) requestOptions.params["entityType"] = entityType;
             if(entityId) requestOptions.params["entityId"] = entityId;
-            if(pageSize) requestOptions.params["pageSize"] = pageSize;
-            if(pageNumber) requestOptions.params["pageNumber"] = pageNumber;
+            if(pageSize || pageSize === 0) requestOptions.params["pageSize"] = pageSize;
+            if(pageNumber || pageNumber === 0) requestOptions.params["pageNumber"] = pageNumber;
         }
         const response = await getJsonResponse<string, ListAssociationsResponse>(
             resource,

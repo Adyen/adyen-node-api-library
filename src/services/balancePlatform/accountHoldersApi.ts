@@ -88,12 +88,12 @@ export class AccountHoldersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset || limit;
+        const hasDefinedQueryParams = offset || offset === 0 || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
-            if(offset) requestOptions.params["offset"] = offset;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, PaginatedBalanceAccountsResponse>(
             resource,
@@ -138,12 +138,12 @@ export class AccountHoldersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = formType || year || legalEntityId;
+        const hasDefinedQueryParams = formType || year || year === 0 || legalEntityId;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(formType) requestOptions.params["formType"] = formType;
-            if(year) requestOptions.params["year"] = year;
+            if(year || year === 0) requestOptions.params["year"] = year;
             if(legalEntityId) requestOptions.params["legalEntityId"] = legalEntityId;
         }
         const response = await getJsonResponse<string, GetTaxFormResponse>(

@@ -43,12 +43,12 @@ export class CardOrdersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset || limit;
+        const hasDefinedQueryParams = offset || offset === 0 || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
-            if(offset) requestOptions.params["offset"] = offset;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, PaginatedGetCardOrderItemResponse>(
             resource,
@@ -79,7 +79,7 @@ export class CardOrdersApi extends Service {
         const endpoint = `${this.baseUrl}/cardorders`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = id || cardManufacturingProfileId || status || txVariantCode || createdSince || createdUntil || lockedSince || lockedUntil || serviceCenter || offset || limit;
+        const hasDefinedQueryParams = id || cardManufacturingProfileId || status || txVariantCode || createdSince || createdUntil || lockedSince || lockedUntil || serviceCenter || offset || offset === 0 || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -92,8 +92,8 @@ export class CardOrdersApi extends Service {
             if(lockedSince) requestOptions.params["lockedSince"] = lockedSince.toISOString();
             if(lockedUntil) requestOptions.params["lockedUntil"] = lockedUntil.toISOString();
             if(serviceCenter) requestOptions.params["serviceCenter"] = serviceCenter;
-            if(offset) requestOptions.params["offset"] = offset;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, PaginatedGetCardOrderResponse>(
             resource,

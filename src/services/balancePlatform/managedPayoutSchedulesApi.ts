@@ -113,13 +113,13 @@ export class ManagedPayoutSchedulesApi extends Service {
             .replace("{" + "balanceAccountId" + "}", encodeURIComponent(String(balanceAccountId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = currency || cursor || limit;
+        const hasDefinedQueryParams = currency || cursor || limit || limit === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(currency) requestOptions.params["currency"] = currency;
             if(cursor) requestOptions.params["cursor"] = cursor;
-            if(limit) requestOptions.params["limit"] = limit;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
         }
         const response = await getJsonResponse<string, BalanceAccountConfigurations>(
             resource,
@@ -197,13 +197,13 @@ export class ManagedPayoutSchedulesApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = results || limit || offset;
+        const hasDefinedQueryParams = results || limit || limit === 0 || offset || offset === 0;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
             if(results) requestOptions.params["results"] = results;
-            if(limit) requestOptions.params["limit"] = limit;
-            if(offset) requestOptions.params["offset"] = offset;
+            if(limit || limit === 0) requestOptions.params["limit"] = limit;
+            if(offset || offset === 0) requestOptions.params["offset"] = offset;
         }
         const response = await getJsonResponse<string, PayoutScheduleExecutions>(
             resource,
