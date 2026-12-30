@@ -159,7 +159,7 @@ export class ManageSCADevicesApi extends Service {
         const endpoint = `${this.baseUrl}/registeredDevices`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = paymentInstrumentId ?? pageNumber ?? pageSize;
+        const hasDefinedQueryParams = paymentInstrumentId || pageNumber || pageSize;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

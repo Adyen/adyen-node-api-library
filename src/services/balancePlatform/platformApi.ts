@@ -44,7 +44,7 @@ export class PlatformApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit;
+        const hasDefinedQueryParams = offset || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

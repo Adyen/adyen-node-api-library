@@ -79,7 +79,7 @@ export class {{classname}} extends Service {
         const { request, headers } = requestForm.finalizeRequestForm(form, requestOptions?.headers);
 {{/hasFormParams}}
 {{#hasQueryParams}}
-        const hasDefinedQueryParams = {{#queryParams}}{{paramName}}{{^-last}} ?? {{/-last}}{{/queryParams}};
+        const hasDefinedQueryParams = {{#queryParams}}{{paramName}}{{^-last}} || {{/-last}}{{/queryParams}};
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

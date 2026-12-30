@@ -88,7 +88,7 @@ export class AccountHoldersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit;
+        const hasDefinedQueryParams = offset || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -138,7 +138,7 @@ export class AccountHoldersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = formType ?? year ?? legalEntityId;
+        const hasDefinedQueryParams = formType || year || legalEntityId;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

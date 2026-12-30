@@ -113,7 +113,7 @@ export class ManagedPayoutSchedulesApi extends Service {
             .replace("{" + "balanceAccountId" + "}", encodeURIComponent(String(balanceAccountId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = currency ?? cursor ?? limit;
+        const hasDefinedQueryParams = currency || cursor || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -165,7 +165,7 @@ export class ManagedPayoutSchedulesApi extends Service {
             .replace("{" + "balancePlatformId" + "}", encodeURIComponent(String(balancePlatformId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = countryCode ?? currency;
+        const hasDefinedQueryParams = countryCode || currency;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -197,7 +197,7 @@ export class ManagedPayoutSchedulesApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = results ?? limit ?? offset;
+        const hasDefinedQueryParams = results || limit || offset;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

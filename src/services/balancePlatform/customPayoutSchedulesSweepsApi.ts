@@ -88,7 +88,7 @@ export class CustomPayoutSchedulesSweepsApi extends Service {
             .replace("{" + "balanceAccountId" + "}", encodeURIComponent(String(balanceAccountId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit;
+        const hasDefinedQueryParams = offset || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -142,7 +142,7 @@ export class CustomPayoutSchedulesSweepsApi extends Service {
             .replace("{" + "sweepId" + "}", encodeURIComponent(String(sweepId)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = results ?? limit ?? cursor;
+        const hasDefinedQueryParams = results || limit || cursor;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

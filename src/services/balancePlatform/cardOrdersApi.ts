@@ -43,7 +43,7 @@ export class CardOrdersApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit;
+        const hasDefinedQueryParams = offset || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
@@ -79,7 +79,7 @@ export class CardOrdersApi extends Service {
         const endpoint = `${this.baseUrl}/cardorders`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = id ?? cardManufacturingProfileId ?? status ?? txVariantCode ?? createdSince ?? createdUntil ?? lockedSince ?? lockedUntil ?? serviceCenter ?? offset ?? limit;
+        const hasDefinedQueryParams = id || cardManufacturingProfileId || status || txVariantCode || createdSince || createdUntil || lockedSince || lockedUntil || serviceCenter || offset || limit;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

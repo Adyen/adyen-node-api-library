@@ -317,6 +317,20 @@ describe("Balance Platform", (): void => {
             expect(response.paymentInstruments.length).toBe(2);
             expect(response.paymentInstruments[0].id).toBe("PI32272223222B59M5TM658DT");
         });
+
+        it("should send limit and status when offset is 0 on GET /balanceAccounts/{id}/paymentInstruments", async (): Promise<void> => {
+            scope.get(`/balanceAccounts/${balanceAccountId}/paymentInstruments`)
+                .query({ limit: "50", status: "active" })
+                .reply(200, {
+                    "hasNext": "false",
+                    "hasPrevious": "false",
+                    "paymentInstruments": []
+                });
+
+            const response: Types.balancePlatform.PaginatedPaymentInstrumentsResponse = await balancePlatformService.BalanceAccountsApi.getPaymentInstrumentsLinkedToBalanceAccount(balanceAccountId, 0, 50, "active");
+
+            expect(response.paymentInstruments.length).toBe(0);
+        });
     });
 
     describe("General", (): void => {

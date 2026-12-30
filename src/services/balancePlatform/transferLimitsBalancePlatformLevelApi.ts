@@ -112,7 +112,7 @@ export class TransferLimitsBalancePlatformLevelApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = scope ?? transferType ?? status;
+        const hasDefinedQueryParams = scope || transferType || status;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

@@ -66,7 +66,7 @@ export class SCAAssociationManagementApi extends Service {
         const endpoint = `${this.baseUrl}/scaAssociations`;
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = entityType ?? entityId ?? pageSize ?? pageNumber;
+        const hasDefinedQueryParams = entityType || entityId || pageSize || pageNumber;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};

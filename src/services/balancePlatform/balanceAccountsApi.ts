@@ -107,7 +107,7 @@ export class BalanceAccountsApi extends Service {
             .replace("{" + "id" + "}", encodeURIComponent(String(id)));
         const resource = new Resource(this, endpoint);
         
-        const hasDefinedQueryParams = offset ?? limit ?? status;
+        const hasDefinedQueryParams = offset || limit || status;
         if(hasDefinedQueryParams) {
             if(!requestOptions) requestOptions = {};
             if(!requestOptions.params) requestOptions.params = {};
