@@ -7,6 +7,10 @@
  * Do not edit this class manually.
  */
 
+import { ManualKeyEntry } from "./manualKeyEntry";
+import { PreAuthorization } from "./preAuthorization";
+import { TransactionLimits } from "./transactionLimits";
+
 
 export class Payment {
     /**
@@ -18,9 +22,21 @@ export class Payment {
     */
     "hideMinorUnitsInCurrencies"?: Array<string>;
     /**
+    * Settings for Manual Key Entry (MKE).
+    */
+    "manualKeyEntry"?: ManualKeyEntry | null;
+    /**
+    * Settings for smart pre-authorization.
+    */
+    "preAuthorization"?: PreAuthorization | null;
+    /**
     * The alternative payment method (such as a QR code wallet) to show as a button on the terminal\'s payment screen. This lets customers choose that payment method directly, while they can still select a different one from a list. Specify the [payment method variant](https://docs.adyen.com/development-resources/paymentmethodvariant#management-api) as the value. For example, for TWINT specify **twint_pos**. If no value is set, the payment screen shows a button that lets customers view a list from which they can choose an alternative payment method.
     */
     "preferredAlternativePaymentMethod"?: string;
+    /**
+    * Settings for transaction amount limits.
+    */
+    "transactionLimits"?: TransactionLimits | null;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -40,9 +56,27 @@ export class Payment {
             "format": ""
         },
         {
+            "name": "manualKeyEntry",
+            "baseName": "manualKeyEntry",
+            "type": "ManualKeyEntry | null",
+            "format": ""
+        },
+        {
+            "name": "preAuthorization",
+            "baseName": "preAuthorization",
+            "type": "PreAuthorization | null",
+            "format": ""
+        },
+        {
             "name": "preferredAlternativePaymentMethod",
             "baseName": "preferredAlternativePaymentMethod",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "transactionLimits",
+            "baseName": "transactionLimits",
+            "type": "TransactionLimits | null",
             "format": ""
         }    ];
 

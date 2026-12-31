@@ -85,6 +85,12 @@ import { DefaultErrorResponseEntity } from "./defaultErrorResponseEntity";
 import { DinersInfo } from "./dinersInfo";
 import { DinersResponseInfo } from "./dinersResponseInfo";
 import { DiscoverResponseInfo } from "./discoverResponseInfo";
+import { DonationAmount } from "./donationAmount";
+import { DonationAmountUpdate } from "./donationAmountUpdate";
+import { DonationCampaign } from "./donationCampaign";
+import { DonationCampaignNonprofitCause } from "./donationCampaignNonprofitCause";
+import { DonationCampaignRequest } from "./donationCampaignRequest";
+import { DonationCampaignUpdate } from "./donationCampaignUpdate";
 import { EFTDirectDebitCAResponseInfo } from "./eFTDirectDebitCAResponseInfo";
 import { EbtInfo } from "./ebtInfo";
 import { EbtResponseInfo } from "./ebtResponseInfo";
@@ -108,6 +114,9 @@ import { Hardware } from "./hardware";
 import { HomeScreenSettings } from "./homeScreenSettings";
 import { IdName } from "./idName";
 import { IdealResponseInfo } from "./idealResponseInfo";
+import { InPersonDonationSettings } from "./inPersonDonationSettings";
+import { InPersonDonationSettingsResponse } from "./inPersonDonationSettingsResponse";
+import { InPersonDonationSettingsUpdate } from "./inPersonDonationSettingsUpdate";
 import { InstallAndroidAppDetails } from "./installAndroidAppDetails";
 import { InstallAndroidCertificateDetails } from "./installAndroidCertificateDetails";
 import { InstalledAPKs } from "./installedAPKs";
@@ -126,10 +135,13 @@ import { LinksElement } from "./linksElement";
 import { ListCompanyApiCredentialsResponse } from "./listCompanyApiCredentialsResponse";
 import { ListCompanyResponse } from "./listCompanyResponse";
 import { ListCompanyUsersResponse } from "./listCompanyUsersResponse";
+import { ListDonationCampaignsResponse } from "./listDonationCampaignsResponse";
 import { ListExternalTerminalActionsResponse } from "./listExternalTerminalActionsResponse";
 import { ListMerchantApiCredentialsResponse } from "./listMerchantApiCredentialsResponse";
 import { ListMerchantResponse } from "./listMerchantResponse";
 import { ListMerchantUsersResponse } from "./listMerchantUsersResponse";
+import { ListNonprofitsRequest } from "./listNonprofitsRequest";
+import { ListNonprofitsResponse } from "./listNonprofitsResponse";
 import { ListStoresResponse } from "./listStoresResponse";
 import { ListTerminalsResponse } from "./listTerminalsResponse";
 import { ListThemesResponse } from "./listThemesResponse";
@@ -143,6 +155,7 @@ import { Logo } from "./logo";
 import { MCResponseInfo } from "./mCResponseInfo";
 import { MaestroResponseInfo } from "./maestroResponseInfo";
 import { MaestroUSAResponseInfo } from "./maestroUSAResponseInfo";
+import { ManualKeyEntry } from "./manualKeyEntry";
 import { MeApiCredential } from "./meApiCredential";
 import { MealVoucherFRInfo } from "./mealVoucherFRInfo";
 import { MealVoucherFRResponseInfo } from "./mealVoucherFRResponseInfo";
@@ -154,12 +167,17 @@ import { Moto } from "./moto";
 import { Name } from "./name";
 import { Name2 } from "./name2";
 import { Nexo } from "./nexo";
+import { Nonprofit } from "./nonprofit";
+import { NonprofitCause } from "./nonprofitCause";
 import { Notification } from "./notification";
 import { NotificationUrl } from "./notificationUrl";
 import { NyceInfo } from "./nyceInfo";
 import { NyceResponseInfo } from "./nyceResponseInfo";
 import { NyceUpdateInfo } from "./nyceUpdateInfo";
 import { OfflineProcessing } from "./offlineProcessing";
+import { OnlineDonationSettings } from "./onlineDonationSettings";
+import { OnlineDonationSettingsResponse } from "./onlineDonationSettingsResponse";
+import { OnlineDonationSettingsUpdate } from "./onlineDonationSettingsUpdate";
 import { Opi } from "./opi";
 import { OrderItem } from "./orderItem";
 import { PaginationLinks } from "./paginationLinks";
@@ -183,6 +201,7 @@ import { PayoutSettingsRequest } from "./payoutSettingsRequest";
 import { PayoutSettingsResponse } from "./payoutSettingsResponse";
 import { PixInfo } from "./pixInfo";
 import { PixResponseInfo } from "./pixResponseInfo";
+import { PreAuthorization } from "./preAuthorization";
 import { Profile } from "./profile";
 import { PulseInfo } from "./pulseInfo";
 import { PulseResponseInfo } from "./pulseResponseInfo";
@@ -264,6 +283,7 @@ import { TicketResponseInfo } from "./ticketResponseInfo";
 import { Timeouts } from "./timeouts";
 import { TransactionDescriptionInfo } from "./transactionDescriptionInfo";
 import { TransactionDescriptionResponseInfo } from "./transactionDescriptionResponseInfo";
+import { TransactionLimits } from "./transactionLimits";
 import { TwintInfo } from "./twintInfo";
 import { TwintResponseInfo } from "./twintResponseInfo";
 import { UninstallAndroidAppDetails } from "./uninstallAndroidAppDetails";
@@ -315,9 +335,11 @@ let primitives = [
 
 let enumsMap: Set<string> = new Set<string>([
     "AccelInfo.ProcessingTypeEnum",
+    "AccelResponseInfo.NetworkProcessingModeEnum",
     "AccelResponseInfo.ProcessingTypeEnum",
     "AmexInfo.ServiceLevelEnum",
     "AndroidApp.StatusEnum",
+    "CampaignStatusTransition",
     "Connectivity.SimcardStatusEnum",
     "CreateCompanyWebhookRequest.CommunicationFormatEnum",
     "CreateCompanyWebhookRequest.EncryptionProtocolEnum",
@@ -327,6 +349,10 @@ let enumsMap: Set<string> = new Set<string>([
     "CreateMerchantWebhookRequest.EncryptionProtocolEnum",
     "CreateMerchantWebhookRequest.NetworkTypeEnum",
     "DinersInfo.ServiceLevelEnum",
+    "DisplayTextField",
+    "DonationCampaignStatus",
+    "DonationFlow",
+    "DonationType",
     "ForceRebootDetails.TypeEnum",
     "GivexInfo.PaymentFlowEnum",
     "InstallAndroidAppDetails.TypeEnum",
@@ -338,6 +364,7 @@ let enumsMap: Set<string> = new Set<string>([
     "LocalizedInformationLocalizedAddressInner.ScriptEnum",
     "Notification.CategoryEnum",
     "NyceInfo.ProcessingTypeEnum",
+    "NyceResponseInfo.NetworkProcessingModeEnum",
     "NyceResponseInfo.ProcessingTypeEnum",
     "PayAtTable.AuthenticationMethodEnum",
     "PayAtTable.PaymentInstrumentEnum",
@@ -347,7 +374,9 @@ let enumsMap: Set<string> = new Set<string>([
     "PaymentMethodSetupInfo.TypeEnum",
     "PayoutSettings.PriorityEnum",
     "PayoutSettings.VerificationStatusEnum",
+    "PreAuthorization.ExcludedFundingSourcesEnum",
     "PulseInfo.ProcessingTypeEnum",
+    "PulseResponseInfo.NetworkProcessingModeEnum",
     "PulseResponseInfo.ProcessingTypeEnum",
     "ReceiptOptions.HeaderLine1FormatEnum",
     "ReceiptOptions.HeaderLine2FormatEnum",
@@ -372,6 +401,7 @@ let enumsMap: Set<string> = new Set<string>([
     "SplitConfigurationRule.FundingSourceEnum",
     "SplitConfigurationRule.ShopperInteractionEnum",
     "StarInfo.ProcessingTypeEnum",
+    "StarResponseInfo.NetworkProcessingModeEnum",
     "StarResponseInfo.ProcessingTypeEnum",
     "Store.StatusEnum",
     "TerminalAssignment.StatusEnum",
@@ -499,6 +529,12 @@ let typeMap: {[index: string]: any} = {
     "DinersInfo": DinersInfo,
     "DinersResponseInfo": DinersResponseInfo,
     "DiscoverResponseInfo": DiscoverResponseInfo,
+    "DonationAmount": DonationAmount,
+    "DonationAmountUpdate": DonationAmountUpdate,
+    "DonationCampaign": DonationCampaign,
+    "DonationCampaignNonprofitCause": DonationCampaignNonprofitCause,
+    "DonationCampaignRequest": DonationCampaignRequest,
+    "DonationCampaignUpdate": DonationCampaignUpdate,
     "EFTDirectDebitCAResponseInfo": EFTDirectDebitCAResponseInfo,
     "EbtInfo": EbtInfo,
     "EbtResponseInfo": EbtResponseInfo,
@@ -522,6 +558,9 @@ let typeMap: {[index: string]: any} = {
     "HomeScreenSettings": HomeScreenSettings,
     "IdName": IdName,
     "IdealResponseInfo": IdealResponseInfo,
+    "InPersonDonationSettings": InPersonDonationSettings,
+    "InPersonDonationSettingsResponse": InPersonDonationSettingsResponse,
+    "InPersonDonationSettingsUpdate": InPersonDonationSettingsUpdate,
     "InstallAndroidAppDetails": InstallAndroidAppDetails,
     "InstallAndroidCertificateDetails": InstallAndroidCertificateDetails,
     "InstalledAPKs": InstalledAPKs,
@@ -540,10 +579,13 @@ let typeMap: {[index: string]: any} = {
     "ListCompanyApiCredentialsResponse": ListCompanyApiCredentialsResponse,
     "ListCompanyResponse": ListCompanyResponse,
     "ListCompanyUsersResponse": ListCompanyUsersResponse,
+    "ListDonationCampaignsResponse": ListDonationCampaignsResponse,
     "ListExternalTerminalActionsResponse": ListExternalTerminalActionsResponse,
     "ListMerchantApiCredentialsResponse": ListMerchantApiCredentialsResponse,
     "ListMerchantResponse": ListMerchantResponse,
     "ListMerchantUsersResponse": ListMerchantUsersResponse,
+    "ListNonprofitsRequest": ListNonprofitsRequest,
+    "ListNonprofitsResponse": ListNonprofitsResponse,
     "ListStoresResponse": ListStoresResponse,
     "ListTerminalsResponse": ListTerminalsResponse,
     "ListThemesResponse": ListThemesResponse,
@@ -557,6 +599,7 @@ let typeMap: {[index: string]: any} = {
     "MCResponseInfo": MCResponseInfo,
     "MaestroResponseInfo": MaestroResponseInfo,
     "MaestroUSAResponseInfo": MaestroUSAResponseInfo,
+    "ManualKeyEntry": ManualKeyEntry,
     "MeApiCredential": MeApiCredential,
     "MealVoucherFRInfo": MealVoucherFRInfo,
     "MealVoucherFRResponseInfo": MealVoucherFRResponseInfo,
@@ -568,12 +611,17 @@ let typeMap: {[index: string]: any} = {
     "Name": Name,
     "Name2": Name2,
     "Nexo": Nexo,
+    "Nonprofit": Nonprofit,
+    "NonprofitCause": NonprofitCause,
     "Notification": Notification,
     "NotificationUrl": NotificationUrl,
     "NyceInfo": NyceInfo,
     "NyceResponseInfo": NyceResponseInfo,
     "NyceUpdateInfo": NyceUpdateInfo,
     "OfflineProcessing": OfflineProcessing,
+    "OnlineDonationSettings": OnlineDonationSettings,
+    "OnlineDonationSettingsResponse": OnlineDonationSettingsResponse,
+    "OnlineDonationSettingsUpdate": OnlineDonationSettingsUpdate,
     "Opi": Opi,
     "OrderItem": OrderItem,
     "PaginationLinks": PaginationLinks,
@@ -597,6 +645,7 @@ let typeMap: {[index: string]: any} = {
     "PayoutSettingsResponse": PayoutSettingsResponse,
     "PixInfo": PixInfo,
     "PixResponseInfo": PixResponseInfo,
+    "PreAuthorization": PreAuthorization,
     "Profile": Profile,
     "PulseInfo": PulseInfo,
     "PulseResponseInfo": PulseResponseInfo,
@@ -678,6 +727,7 @@ let typeMap: {[index: string]: any} = {
     "Timeouts": Timeouts,
     "TransactionDescriptionInfo": TransactionDescriptionInfo,
     "TransactionDescriptionResponseInfo": TransactionDescriptionResponseInfo,
+    "TransactionLimits": TransactionLimits,
     "TwintInfo": TwintInfo,
     "TwintResponseInfo": TwintResponseInfo,
     "UninstallAndroidAppDetails": UninstallAndroidAppDetails,
