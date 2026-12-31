@@ -70,6 +70,12 @@ class HttpURLConnectionClient implements ClientInterface {
         isApiRequired: boolean,
         requestOptions: IRequest.Options = {},
     ): Promise<string> {
+        // Work on a copy so the caller's options and headers are never mutated.
+        const callerRequestOptions = requestOptions;
+        requestOptions = {
+            ...requestOptions,
+            headers: {...requestOptions.headers},
+        };
         requestOptions.headers ??= {};
         requestOptions.timeout = config.connectionTimeoutMillis;
 
@@ -104,6 +110,8 @@ class HttpURLConnectionClient implements ClientInterface {
         }
 
         const httpConnection: ClientRequest = this.createRequest(endpoint, requestOptions, config.applicationName);
+        // Callers can read the agent used for the request from their options object.
+        callerRequestOptions.agent = requestOptions.agent;
 
         const requestAgent = typeof requestOptions.agent === "boolean" ? undefined : requestOptions.agent;
         return this.doRequest(httpConnection, json, config.enable308Redirect ?? true, requestAgent);

@@ -314,4 +314,92 @@ describe("HttpURLConnectionClient", () => {
             expect(scope.isDone()).toBe(true);
         });
     });
+
+    describe("header immutability", () => {
+        test("does not mutate caller headers or leak Idempotency-Key to subsequent requests", async () => {
+            const sharedHeaders: Record<string, string> = { "X-Custom-Header": "custom-value" };
+            const config = new Config({ apiKey: "test-api-key", environment: EnvironmentEnum.TEST });
+
+            const firstScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("Idempotency-Key", "key-1")
+                .matchHeader("X-Custom-Header", "custom-value")
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            const secondScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("X-Custom-Header", "custom-value")
+                .matchHeader("Idempotency-Key", (val) => val === undefined)
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                { headers: sharedHeaders, idempotencyKey: "key-1" },
+            );
+
+            expect(sharedHeaders).toEqual({ "X-Custom-Header": "custom-value" });
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                { headers: sharedHeaders },
+            );
+
+            expect(firstScope.isDone()).toBe(true);
+            expect(secondScope.isDone()).toBe(true);
+        });
+
+        test("does not mutate a reused requestOptions object", async () => {
+            const config = new Config({ apiKey: "test-api-key", environment: EnvironmentEnum.TEST });
+            const sharedOptions = {
+                headers: { "X-Custom-Header": "custom-value" },
+                idempotencyKey: "key-1",
+            };
+            const optionsSnapshot = JSON.parse(JSON.stringify(sharedOptions));
+
+            const firstScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("Idempotency-Key", "key-1")
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            // The same idempotency key must still be sent when the options object is reused.
+            const secondScope = nock("https://checkout-test.adyen.com")
+                .post("/v71/payments")
+                .matchHeader("Idempotency-Key", "key-1")
+                .reply(200, "{\"resultCode\":\"Authorised\"}");
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                sharedOptions,
+            );
+
+            // The agent used for the request is still exposed on the caller's options.
+            const { agent, ...callerOptions } = sharedOptions as typeof sharedOptions & { agent?: unknown };
+            expect(agent).toBeDefined();
+            expect(callerOptions).toEqual(optionsSnapshot);
+            expect(sharedOptions.idempotencyKey).toBe("key-1");
+
+            await client.request(
+                "https://checkout-test.adyen.com/v71/payments",
+                "{}",
+                config,
+                true,
+                sharedOptions,
+            );
+
+            const { agent: secondAgent, ...callerOptionsAfterSecond } = sharedOptions as typeof sharedOptions & { agent?: unknown };
+            expect(secondAgent).toBe(agent);
+            expect(callerOptionsAfterSecond).toEqual(optionsSnapshot);
+            expect(firstScope.isDone()).toBe(true);
+            expect(secondScope.isDone()).toBe(true);
+        });
+    });
 });
